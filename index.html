@@ -1022,7 +1022,7 @@
               t.endAt = Date.now() + 60000;
               t.running = true;
             } else if (t.running) {
-              t.remainingSec = Math.max(1, Math.ceil((t.endAt - Date.now()) / 1000));
+              t.remainingSec = Math.max(1, Math.ceil((t.endAt - now) / 1000));
               t.running = false;
             } else {
               t.endAt = Date.now() + t.remainingSec * 1000;
