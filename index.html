@@ -126,7 +126,8 @@
         Közös családi recepttár és pék-százalékos tésztakalkulátor. A tartalom megtekintéséhez lépj be a családi fiókoddal.
       </p>
 
-      <form id="loginForm" class="space-y-4">
+      <!-- onsubmit="return false" megakadályozza az oldal újratöltését, ha a script valamiért nem tölt be -->
+      <form id="loginForm" class="space-y-4" onsubmit="return false;">
         <div>
           <label for="loginEmail" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mail cím</label>
           <input id="loginEmail" type="email" required autocomplete="email" placeholder="pl. anya@konyhalab.hu" class="w-full px-4 py-3 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500 transition" />
@@ -210,7 +211,6 @@
           </div>
         </div>
 
-        <!-- Category + Quick Smart Filters (Favorites & Quick <= 30 min) -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div id="categoryBar" class="flex flex-wrap gap-2">
             <button type="button" data-cat="Összes" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition">Összes</button>
@@ -240,7 +240,7 @@
       <!-- TAB 2: PROFI PÉK-SZÁZALÉKOS TÉSZTA & TEPSI KALKULÁTOR -->
       <section id="calcTab" class="hidden fade-in">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           <div class="lg:col-span-7 rounded-2xl bg-studio-card border border-white/10 p-5 sm:p-6 space-y-5">
             <div>
               <span class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-semibold">BAKER'S PERCENTAGE ENGINE</span>
@@ -510,7 +510,6 @@
         <button type="button" id="closeFormModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <!-- OKOS SZÖVEG-BEILLESZTŐ DOBOZ -->
       <div id="smartTextBox" class="mb-5 p-4 rounded-2xl bg-studio-elevated/90 border border-amberbrand-500/30 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-xs font-bold text-amberbrand-400">📋 OKOS SZÖVEG-BEILLESZTŐ (GYORS FELVITEL)</span>
@@ -591,6 +590,17 @@
       </form>
     </div>
   </div>
+
+  <!-- Ha a fő script nem tud betöltődni, ez jelzi a hibát a belépőképernyőn -->
+  <script>
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("authError");
+      if (box && !window.__appReady) {
+        box.textContent = "Script hiba: " + (e.message || "ismeretlen") + " (sor: " + (e.lineno || "?") + ")";
+        box.classList.remove("hidden");
+      }
+    });
+  </script>
 
   <!-- FIREBASE AUTH + FIRESTORE + TIMERS + SMART TEXT PARSER + CALCULATORS -->
   <script type="module">
@@ -693,14 +703,23 @@
       if (window.location.protocol === "file:" || code === "auth/operation-not-supported-in-this-environment") {
         return "A fájlt közvetlenül a gépedről (file://) nyitottad meg. Töltsd fel GitHub Pages-re (https://...) vagy indítsd helyi szerverről!";
       }
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-        return "Hibás e-mail cím vagy jelszó. Ellenőrizd a családi belépési adatokat!";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-login-credentials") {
+        return "Hibás e-mail cím vagy jelszó. Ellenőrizd, hogy a felhasználó létezik a Firebase Authentication → Users alatt!";
+      }
+      if (code === "auth/invalid-email") {
+        return "Érvénytelen e-mail cím formátum.";
       }
       if (code === "auth/operation-not-allowed") {
         return "A Firebase Authentication → Sign-in method alatt még nincs bekapcsolva az Email/Password belépés!";
       }
       if (code === "auth/unauthorized-domain") {
-        return "Ez a domain (fuleee20.github.io) még nincs engedélyezve a Firebase Authentication → Settings → Authorized domains alatt!";
+        return "Ez a domain (" + window.location.hostname + ") még nincs engedélyezve a Firebase Authentication → Settings → Authorized domains alatt!";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Hálózati hiba. Ellenőrizd az internetkapcsolatot (vagy hirdetésblokkoló blokkolja a Firebase-t).";
+      }
+      if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") {
+        return "Érvénytelen Firebase API kulcs. Ellenőrizd a firebaseConfig-ot!";
       }
       if (code === "auth/too-many-requests") {
         return "Túl sok sikertelen próbálkozás. Várj pár percet, és próbáld újra!";
@@ -726,6 +745,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
+        console.error("Login error:", err);
         authError.textContent = mapAuthError(err);
         authError.classList.remove("hidden");
       } finally {
@@ -756,7 +776,7 @@
           isPreviewMode = false;
           authScreen.classList.add("hidden");
           appShell.classList.remove("hidden");
-          document.getElementById("currentUserLabel").textContent = user.email.split("@")[0];
+          document.getElementById("currentUserLabel").textContent = (user.email || "család").split("@")[0];
           document.getElementById("syncStatusDot").className = "w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse";
           subscribeToRecipes();
         } else if (!isPreviewMode) {
@@ -1022,7 +1042,8 @@
               t.endAt = Date.now() + 60000;
               t.running = true;
             } else if (t.running) {
-              t.remainingSec = Math.max(1, Math.ceil((t.endAt - now) / 1000));
+              // JAVÍTVA: korábban a "now" változó nem létezett itt (ReferenceError)
+              t.remainingSec = Math.max(1, Math.ceil((t.endAt - Date.now()) / 1000));
               t.running = false;
             } else {
               t.endAt = Date.now() + t.remainingSec * 1000;
@@ -1281,9 +1302,8 @@
         return;
       }
 
-      const lines = raw.split(/
-?
-/).map((l) => l.trim()).filter(Boolean);
+      // JAVÍTVA: a sortörés-felbontás helyes reguláris kifejezése
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const ingredients = [];
       const steps = [];
       let section = "auto";
@@ -1335,10 +1355,8 @@
       if (detectedTime && !document.getElementById("fTime").value.trim()) {
         document.getElementById("fTime").value = detectedTime;
       }
-      if (ingredients.length) document.getElementById("fIngredients").value = ingredients.join("
-");
-      if (steps.length) document.getElementById("fSteps").value = steps.join("
-");
+      if (ingredients.length) document.getElementById("fIngredients").value = ingredients.join("\n");
+      if (steps.length) document.getElementById("fSteps").value = steps.join("\n");
 
       setImportStatus(`Szétválogatva: ${ingredients.length} hozzávaló és ${steps.length} lépés. Ellenőrizd, majd mentsd el!`, "success");
       showToast("Szöveg sikeresen szétválogatva!");
@@ -1360,20 +1378,19 @@
 
     document.getElementById("editRecipeBtn").addEventListener("click", () => {
       if (!currentRecipe) return;
+      const r = currentRecipe;
       closeViewModalHandler();
       document.getElementById("formModalTitle").textContent = "Recept szerkesztése";
-      document.getElementById("fId").value = currentRecipe.id;
-      document.getElementById("fTitle").value = currentRecipe.title;
-      document.getElementById("fCategory").value = currentRecipe.category || "Egyéb";
-      document.getElementById("fTime").value = currentRecipe.time || "";
-      document.getElementById("fServings").value = currentRecipe.servings || 4;
-      document.getElementById("fDesc").value = currentRecipe.desc || "";
-      document.getElementById("fSourceUrl").value = currentRecipe.sourceUrl || "";
-      document.getElementById("fFavorite").checked = Boolean(currentRecipe.favorite);
-      document.getElementById("fIngredients").value = (currentRecipe.ingredients || []).join("
-");
-      document.getElementById("fSteps").value = (currentRecipe.steps || []).join("
-");
+      document.getElementById("fId").value = r.id;
+      document.getElementById("fTitle").value = r.title;
+      document.getElementById("fCategory").value = r.category || "Egyéb";
+      document.getElementById("fTime").value = r.time || "";
+      document.getElementById("fServings").value = r.servings || 4;
+      document.getElementById("fDesc").value = r.desc || "";
+      document.getElementById("fSourceUrl").value = r.sourceUrl || "";
+      document.getElementById("fFavorite").checked = Boolean(r.favorite);
+      document.getElementById("fIngredients").value = (r.ingredients || []).join("\n");
+      document.getElementById("fSteps").value = (r.steps || []).join("\n");
       importStatus.classList.add("hidden");
       formModal.classList.remove("hidden");
     });
@@ -1393,10 +1410,8 @@
         desc: document.getElementById("fDesc").value.trim(),
         sourceUrl: document.getElementById("fSourceUrl").value.trim(),
         favorite: document.getElementById("fFavorite").checked,
-        ingredients: document.getElementById("fIngredients").value.split("
-").map((s) => s.trim()).filter(Boolean),
-        steps: document.getElementById("fSteps").value.split("
-").map((s) => s.trim()).filter(Boolean),
+        ingredients: document.getElementById("fIngredients").value.split("\n").map((s) => s.trim()).filter(Boolean),
+        steps: document.getElementById("fSteps").value.split("\n").map((s) => s.trim()).filter(Boolean),
         author: authorName
       };
 
@@ -1710,6 +1725,7 @@
     }
 
     recalcDough();
+    window.__appReady = true;
   </script>
 </body>
 </html>
