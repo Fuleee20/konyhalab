@@ -210,14 +210,28 @@
           </div>
         </div>
 
-        <div id="categoryBar" class="flex flex-wrap gap-2">
-          <button type="button" data-cat="Összes" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition">Összes</button>
-          <button type="button" data-cat="Pizza & Tészta" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Pizza & Tészta</button>
-          <button type="button" data-cat="Főétel" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Főétel</button>
-          <button type="button" data-cat="Leves" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Leves</button>
-          <button type="button" data-cat="Desszert" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Desszert</button>
-          <button type="button" data-cat="Péksütemény" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Péksütemény</button>
-          <button type="button" data-cat="Egyéb" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Egyéb</button>
+        <!-- Category + Quick Smart Filters (Favorites & Quick <= 30 min) -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="categoryBar" class="flex flex-wrap gap-2">
+            <button type="button" data-cat="Összes" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition">Összes</button>
+            <button type="button" data-cat="Pizza & Tészta" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Pizza & Tészta</button>
+            <button type="button" data-cat="Főétel" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Főétel</button>
+            <button type="button" data-cat="Leves" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Leves</button>
+            <button type="button" data-cat="Desszert" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Desszert</button>
+            <button type="button" data-cat="Péksütemény" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Péksütemény</button>
+            <button type="button" data-cat="Egyéb" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Egyéb</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="onlyFavsBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+              <span>❤️</span>
+              <span>Kedvencek</span>
+            </button>
+            <button type="button" id="onlyQuickBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+              <span>⚡</span>
+              <span>Gyors (≤ 30 perc)</span>
+            </button>
+          </div>
         </div>
 
         <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -407,16 +421,24 @@
     </main>
   </div>
 
-  <!-- MODAL 1: RECEPT MEGTEKINTŐ & FŐZŐMÓD -->
+  <!-- MODAL 1: RECEPT MEGTEKINTŐ & FŐZŐMÓD + KONYHAI IDŐZÍTŐK -->
   <div id="viewModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="w-full max-w-3xl rounded-3xl bg-studio-card border border-white/15 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
       <div class="p-5 sm:p-6 bg-studio-bg border-b border-white/10 flex items-start justify-between gap-4">
         <div>
-          <span id="vCat" class="inline-block px-3 py-1 rounded-full bg-amberbrand-500/15 text-amberbrand-400 font-mono text-xs font-semibold mb-1.5"></span>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="vCat" class="inline-block px-3 py-1 rounded-full bg-amberbrand-500/15 text-amberbrand-400 font-mono text-xs font-semibold"></span>
+            <a id="vSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 hover:text-sky-200 text-xs font-semibold transition">
+              <span>🔗 Eredeti forrás</span>
+            </a>
+          </div>
           <h2 id="vTitle" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight"></h2>
           <p id="vAuthor" class="text-xs text-gray-400 mt-1"></p>
         </div>
-        <button type="button" id="closeViewModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="modalFavBtn" aria-label="Kedvenc" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-base flex items-center justify-center cursor-pointer transition">🤍</button>
+          <button type="button" id="closeViewModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
       </div>
 
       <div class="px-5 sm:px-6 py-3 bg-studio-elevated border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -433,6 +455,22 @@
           <span>📱 Képernyő ébrentartása:</span>
           <strong id="wakeLockState" class="text-gray-400">KI</strong>
         </button>
+      </div>
+
+      <!-- KONYHAI IDŐZÍTŐ SÁV -->
+      <div class="px-5 sm:px-6 py-3 bg-studio-bg/70 border-b border-white/10 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberbrand-400">⏱️ KONYHAI IDŐZÍTŐK</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input type="text" id="customTimerLabel" placeholder="Címke (pl. Sütő)" class="w-28 sm:w-32 px-2.5 py-1 rounded-lg bg-studio-elevated border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500" />
+            <input type="number" id="customTimerMin" value="10" min="1" max="300" aria-label="Perc" class="w-16 px-2 py-1 rounded-lg bg-studio-elevated border border-white/10 font-mono text-xs font-bold text-white text-center focus:outline-none focus:border-amberbrand-500" />
+            <span class="text-xs text-gray-400">perc</span>
+            <button type="button" id="addCustomTimerBtn" class="px-2.5 py-1 rounded-lg bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-xs cursor-pointer transition">+ Indít</button>
+          </div>
+        </div>
+
+        <div id="detectedTimerChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="activeTimersList" class="flex flex-wrap gap-2"></div>
       </div>
 
       <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
@@ -464,7 +502,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: ÚJ / SZERKESZTÉS ŰRLAP + RECEPT IMPORTÁLÓ -->
+  <!-- MODAL 2: ÚJ / SZERKESZTÉS ŰRLAP + OKOS SZÖVEG-BEILLESZTŐ -->
   <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="w-full max-w-2xl rounded-3xl bg-studio-card border border-white/15 shadow-2xl p-6 sm:p-8 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
@@ -472,38 +510,19 @@
         <button type="button" id="closeFormModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <!-- GYORS IMPORTÁLÓ DOBOZ (LINK VAGY MÁSOLT SZÖVEG) -->
-      <div id="importerBox" class="mb-5 p-4 rounded-2xl bg-studio-elevated/90 border border-amberbrand-500/30 space-y-3">
+      <!-- OKOS SZÖVEG-BEILLESZTŐ DOBOZ -->
+      <div id="smartTextBox" class="mb-5 p-4 rounded-2xl bg-studio-elevated/90 border border-amberbrand-500/30 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-amberbrand-400">📋 OKOS SZÖVEG-BEILLESZTŐ (GYORS FELVITEL)</span>
+          <span class="text-[11px] text-gray-400">100% helyi, hiba nélkül</span>
+        </div>
+        <textarea id="importRawText" rows="4" placeholder="Másold ide a recept teljes szövegét (bármilyen weboldalról, jegyzetből vagy üzenetből)..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-xs font-bold text-amberbrand-400">✨ GYORS IMPORTÁLÁS LINKBŐL VAGY SZÖVEGBŐL</span>
-          <div class="flex items-center gap-1 bg-studio-bg p-1 rounded-xl border border-white/10">
-            <button type="button" id="impModeUrlBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amberbrand-500 text-slate-950 transition cursor-pointer">🔗 Link (URL)</button>
-            <button type="button" id="impModeTextBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-white transition cursor-pointer">📋 Másolt szöveg</button>
-          </div>
+          <span class="text-[11px] text-gray-400">Mértékegységek (g, dkg, ml, ek, tk, db) és szakaszok alapján szétválogatja a sorokat.</span>
+          <button type="button" id="parseTextBtn" class="px-4 py-2 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+            Szétválogatás az űrlapba
+          </button>
         </div>
-
-        <div id="impUrlPanel" class="space-y-2">
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="importUrlInput" placeholder="Illeszd be a recept linkjét (pl. https://streetkitchen.hu/...)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-studio-bg border border-white/10 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500" />
-            <button type="button" id="importUrlBtn" class="px-4 py-2.5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs font-bold whitespace-nowrap transition cursor-pointer">
-              Betöltés linkből
-            </button>
-          </div>
-          <p class="text-[11px] text-gray-400">
-            Automatikusan kiolvassa a recept nevét, idejét, hozzávalóit és lépéseit a támogatott receptoldalakról.
-          </p>
-        </div>
-
-        <div id="impTextPanel" class="hidden space-y-2">
-          <textarea id="importRawText" rows="4" placeholder="Másold ide a recept teljes szövegét (pl. Facebook posztból vagy blokkolt weboldalról)..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500"></textarea>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-gray-400">Mértékegységek (g, dkg, ml, ek, db) alapján szétválogatja a sorokat.</span>
-            <button type="button" id="parseTextBtn" class="px-4 py-2 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs font-bold whitespace-nowrap transition cursor-pointer">
-              Szétválogatás az űrlapba
-            </button>
-          </div>
-        </div>
-
         <div id="importStatus" class="hidden text-xs px-3 py-2 rounded-xl bg-studio-bg border border-white/10 text-gray-300"></div>
       </div>
 
@@ -531,7 +550,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="fTime" class="block text-xs font-semibold text-gray-300 mb-1.5">Elkészítési idő</label>
-            <input type="text" id="fTime" placeholder="pl. 45 perc" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+            <input type="text" id="fTime" placeholder="pl. 25 perc" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
           </div>
           <div>
             <label for="fServings" class="block text-xs font-semibold text-gray-300 mb-1.5">Alap adag (fő / db)</label>
@@ -539,9 +558,15 @@
           </div>
         </div>
 
-        <div>
-          <label for="fDesc" class="block text-xs font-semibold text-gray-300 mb-1.5">Rövid leírás / megjegyzés</label>
-          <input type="text" id="fDesc" placeholder="pl. Ropogós szél, 250 fokos sütőben pizzakövön" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fDesc" class="block text-xs font-semibold text-gray-300 mb-1.5">Rövid leírás / megjegyzés</label>
+            <input type="text" id="fDesc" placeholder="pl. Ropogós szél, 250 fokos sütőben pizzakövön" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+          </div>
+          <div>
+            <label for="fSourceUrl" class="block text-xs font-semibold text-gray-300 mb-1.5">Forráslink (opcionális)</label>
+            <input type="url" id="fSourceUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500" />
+          </div>
         </div>
 
         <div>
@@ -554,6 +579,11 @@
           <textarea id="fSteps" rows="5" required placeholder="Keverd össze a lisztet és a vizet, pihentesd 30 percet.&#10;Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500"></textarea>
         </div>
 
+        <label class="flex items-center gap-2.5 text-xs sm:text-sm text-gray-200 cursor-pointer select-none">
+          <input type="checkbox" id="fFavorite" class="w-4 h-4 accent-amberbrand-500 cursor-pointer" />
+          <span>❤️ Felvétel a családi kedvencek közé</span>
+        </label>
+
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" id="cancelFormBtn" class="px-4 py-2.5 rounded-xl bg-studio-elevated text-gray-300 text-xs sm:text-sm font-semibold cursor-pointer">Mégse</button>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer">Mentés</button>
@@ -562,7 +592,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE AUTH + FIRESTORE + RECIPE IMPORTER + CALCULATORS MODULE -->
+  <!-- FIREBASE AUTH + FIRESTORE + TIMERS + SMART TEXT PARSER + CALCULATORS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -584,6 +614,9 @@
       orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+    // =========================================================================
+    // SAJÁT FIREBASE KONFIGURÁCIÓ (konyhalab-b0719)
+    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyC0e_reqWGMilDbjbqoBjUmbCf3GQtvVi8",
       authDomain: "konyhalab-b0719.firebaseapp.com",
@@ -609,11 +642,17 @@
 
     let recipes = [];
     let activeCategory = "Összes";
+    let onlyFavorites = false;
+    let onlyQuick = false;
     let currentRecipe = null;
     let currentScale = 1;
     let unsubscribeRecipes = null;
     let deletePending = false;
     let wakeLockSentinel = null;
+
+    // Kitchen Timers state
+    let timers = [];
+    let timerInterval = null;
 
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
@@ -742,6 +781,10 @@
         q,
         (snapshot) => {
           recipes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (currentRecipe) {
+            const updated = recipes.find((r) => r.id === currentRecipe.id);
+            if (updated) currentRecipe = updated;
+          }
           renderRecipes();
         },
         (error) => {
@@ -750,27 +793,82 @@
       );
     }
 
+    // Parse time text into minutes to power the "Gyors (≤ 30 perc)" filter
+    function parseMinutesFromTime(timeStr) {
+      if (!timeStr) return null;
+      const lower = String(timeStr).toLowerCase();
+      if (/óra|ora|nap|hét|het/.test(lower)) {
+        const hourMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:óra|ora)/);
+        if (hourMatch) {
+          const hrs = parseFloat(hourMatch[1].replace(",", "."));
+          const minMatch = lower.match(/(\d+)\s*perc/);
+          return Math.round(hrs * 60 + (minMatch ? Number(minMatch[1]) : 0));
+        }
+        return 999;
+      }
+      const m = lower.match(/(\d+)/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function isQuickRecipe(recipe) {
+      const mins = parseMinutesFromTime(recipe.time);
+      return mins !== null && mins > 0 && mins <= 30;
+    }
+
+    async function toggleFavoriteRecipe(recipeId, event) {
+      if (event) event.stopPropagation();
+      const target = recipes.find((r) => r.id === recipeId);
+      if (!target) return;
+      const nextFav = !Boolean(target.favorite);
+
+      if (isPreviewMode) {
+        target.favorite = nextFav;
+        if (currentRecipe && currentRecipe.id === recipeId) currentRecipe.favorite = nextFav;
+        updateModalFavIcon();
+        renderRecipes();
+        showToast(nextFav ? "Hozzáadva a kedvencekhez!" : "Eltávolítva a kedvencekből.");
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, "recipes", recipeId), { favorite: nextFav });
+        if (currentRecipe && currentRecipe.id === recipeId) currentRecipe.favorite = nextFav;
+        updateModalFavIcon();
+        showToast(nextFav ? "Hozzáadva a kedvencekhez!" : "Eltávolítva a kedvencekből.");
+      } catch (err) {
+        showToast("Hiba a kedvenc mentésekor: " + err.message, true);
+      }
+    }
+
+    function updateModalFavIcon() {
+      const btn = document.getElementById("modalFavBtn");
+      if (!btn || !currentRecipe) return;
+      btn.textContent = currentRecipe.favorite ? "❤️" : "🤍";
+    }
+
     function renderRecipes() {
       const grid = document.getElementById("recipeGrid");
       const term = document.getElementById("searchInput").value.toLowerCase().trim();
 
       const filtered = recipes.filter((r) => {
         const matchCat = activeCategory === "Összes" || r.category === activeCategory;
+        const matchFav = !onlyFavorites || Boolean(r.favorite);
+        const matchQuick = !onlyQuick || isQuickRecipe(r);
         const matchSearch =
           !term ||
           (r.title || "").toLowerCase().includes(term) ||
           (r.desc || "").toLowerCase().includes(term) ||
           (r.author || "").toLowerCase().includes(term) ||
           (r.ingredients || []).some((i) => i.toLowerCase().includes(term));
-        return matchCat && matchSearch;
+        return matchCat && matchFav && matchQuick && matchSearch;
       });
 
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full rounded-2xl bg-studio-card border border-white/10 p-10 text-center space-y-2">
             <div class="text-2xl">🍳</div>
-            <p class="text-sm text-gray-300 font-medium">Még nincs találat ebben a kategóriában.</p>
-            <p class="text-xs text-gray-400">Kattints az <strong class="text-amberbrand-400">„+ Új recept felvétele”</strong> vagy az <strong class="text-white">„✨ Alap családi receptek betöltése”</strong> gombra!</p>
+            <p class="text-sm text-gray-300 font-medium">Nincs találat a kiválasztott szűrőkkel.</p>
+            <p class="text-xs text-gray-400">Próbáld kikapcsolni a szűrőket, vagy kattints az <strong class="text-amberbrand-400">„+ Új recept felvétele”</strong> gombra!</p>
           </div>
         `;
         return;
@@ -782,8 +880,14 @@
           <article class="recipe-card rounded-2xl bg-studio-card border border-white/10 hover:border-amberbrand-500/50 p-5 flex flex-col justify-between gap-4 cursor-pointer transition shadow-md hover:-translate-y-0.5" data-id="${escapeHtml(r.id)}">
             <div>
               <div class="flex items-center justify-between gap-2 text-xs mb-2">
-                <span class="px-2.5 py-0.5 rounded-md bg-amberbrand-500/15 text-amberbrand-400 font-semibold">${escapeHtml(r.category || "Egyéb")}</span>
-                <span class="font-mono text-gray-400">${escapeHtml(r.time || "")}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md bg-amberbrand-500/15 text-amberbrand-400 font-semibold">${escapeHtml(r.category || "Egyéb")}</span>
+                  ${isQuickRecipe(r) ? `<span class="px-2 py-0.5 rounded-md bg-emeraldbrand-500/15 text-emeraldbrand-400 font-mono text-[11px] font-semibold">⚡ ≤30p</span>` : ""}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-gray-400">${escapeHtml(r.time || "")}</span>
+                  <button type="button" data-fav-id="${escapeHtml(r.id)}" aria-label="Kedvenc" class="card-fav-btn text-sm hover:scale-110 transition cursor-pointer">${r.favorite ? "❤️" : "🤍"}</button>
+                </div>
               </div>
               <h3 class="text-lg font-bold text-white leading-snug mb-1.5">${escapeHtml(r.title)}</h3>
               <p class="text-xs sm:text-sm text-gray-400 line-clamp-2 leading-relaxed">${escapeHtml(r.desc || "Családi recept")}</p>
@@ -803,8 +907,196 @@
           if (found) openViewModal(found);
         });
       });
+
+      grid.querySelectorAll(".card-fav-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => toggleFavoriteRecipe(btn.dataset.favId, e));
+      });
     }
 
+    // -------------------------------------------------------------------------
+    // KONYHAI IDŐZÍTŐK (AUTO-DETECT + CUSTOM + BEEP ALARM)
+    // -------------------------------------------------------------------------
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [880, 1174.66, 880];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.22);
+          osc.stop(ctx.currentTime + i * 0.22 + 0.21);
+        });
+      } catch (_) {}
+    }
+
+    function ensureTimerTicking() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timers.length === 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          return;
+        }
+        const now = Date.now();
+        let changed = false;
+        timers.forEach((t) => {
+          if (t.running && !t.done) {
+            const left = Math.max(0, Math.ceil((t.endAt - now) / 1000));
+            t.remainingSec = left;
+            if (left <= 0) {
+              t.running = false;
+              t.done = true;
+              changed = true;
+              playTimerBeep();
+              showToast(`⏰ Lejárt az időzítő: ${t.label}!`, true);
+            }
+          }
+        });
+        renderTimersList(changed);
+      }, 500);
+    }
+
+    function addKitchenTimer(label, minutes) {
+      const mins = Number(minutes);
+      if (!mins || mins <= 0) return;
+      const totalSec = Math.round(mins * 60);
+      const id = "tmr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      timers.push({
+        id,
+        label: (label || "Időzítő").trim(),
+        remainingSec: totalSec,
+        endAt: Date.now() + totalSec * 1000,
+        running: true,
+        done: false
+      });
+      ensureTimerTicking();
+      renderTimersList(true);
+      showToast(`⏱️ Elindítva: ${label || "Időzítő"} (${mins} perc)`);
+    }
+
+    function formatCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function renderTimersList(forceRebuild = false) {
+      const wrap = document.getElementById("activeTimersList");
+      if (!wrap) return;
+      if (timers.length === 0) {
+        wrap.innerHTML = "";
+        return;
+      }
+      if (forceRebuild || wrap.children.length !== timers.length) {
+        wrap.innerHTML = timers
+          .map(
+            (t) => `
+            <div data-tid="${t.id}" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border ${t.done ? "bg-amberbrand-500/20 border-amberbrand-500 text-amberbrand-300" : "bg-studio-elevated border-white/15 text-white"}">
+              <span class="text-xs font-semibold">${escapeHtml(t.label)}:</span>
+              <span class="tmr-clock font-mono text-xs sm:text-sm font-bold ${t.done ? "text-amberbrand-300" : "text-emeraldbrand-400"}">${t.done ? "KÉSZ!" : formatCountdown(t.remainingSec)}</span>
+              <button type="button" data-t-toggle="${t.id}" class="px-1.5 py-0.5 rounded bg-studio-bg text-[11px] font-bold hover:text-amberbrand-400 cursor-pointer">${t.running ? "⏸" : "▶"}</button>
+              <button type="button" data-t-del="${t.id}" class="px-1.5 py-0.5 rounded bg-studio-bg text-[11px] text-gray-400 hover:text-red-300 cursor-pointer">✕</button>
+            </div>
+          `
+          )
+          .join("");
+
+        wrap.querySelectorAll("[data-t-toggle]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const t = timers.find((item) => item.id === b.dataset.tToggle);
+            if (!t) return;
+            if (t.done) {
+              t.done = false;
+              t.remainingSec = 60;
+              t.endAt = Date.now() + 60000;
+              t.running = true;
+            } else if (t.running) {
+              t.remainingSec = Math.max(1, Math.ceil((t.endAt - Date.now()) / 1000));
+              t.running = false;
+            } else {
+              t.endAt = Date.now() + t.remainingSec * 1000;
+              t.running = true;
+            }
+            ensureTimerTicking();
+            renderTimersList(true);
+          });
+        });
+
+        wrap.querySelectorAll("[data-t-del]").forEach((b) => {
+          b.addEventListener("click", () => {
+            timers = timers.filter((item) => item.id !== b.dataset.tDel);
+            renderTimersList(true);
+          });
+        });
+      } else {
+        timers.forEach((t) => {
+          const row = wrap.querySelector(`[data-tid="${t.id}"] .tmr-clock`);
+          if (row) row.textContent = t.done ? "KÉSZ!" : formatCountdown(t.remainingSec);
+        });
+      }
+    }
+
+    function renderDetectedTimerChips(recipe) {
+      const chipWrap = document.getElementById("detectedTimerChips");
+      const corpus = [recipe.time || "", ...(recipe.steps || [])].join(" ");
+      const foundMinutes = new Set();
+
+      const minMatches = corpus.matchAll(/(\d+)\s*(?:perc|perces|percig)/gi);
+      for (const m of minMatches) {
+        const val = Number(m[1]);
+        if (val > 0 && val <= 240) foundMinutes.add(val);
+      }
+
+      const hrMatches = corpus.matchAll(/(\d+)\s*(?:óra|ora|órás|oras)/gi);
+      for (const m of hrMatches) {
+        const val = Number(m[1]) * 60;
+        if (val > 0 && val <= 480) foundMinutes.add(val);
+      }
+
+      const list = Array.from(foundMinutes).slice(0, 5);
+      if (list.length === 0) {
+        chipWrap.innerHTML = `<span class="text-[11px] text-gray-500">Gyorsindítás: adj meg perceket fent vagy kattints egy lépésre.</span>`;
+        return;
+      }
+
+      chipWrap.innerHTML =
+        `<span class="text-[11px] text-gray-400 mr-1">Receptből kiemelt idők:</span>` +
+        list
+          .map(
+            (min) =>
+              `<button type="button" data-quick-min="${min}" class="quick-tmr-chip px-2.5 py-1 rounded-lg bg-studio-elevated hover:bg-amberbrand-500/20 border border-white/10 hover:border-amberbrand-500/50 font-mono text-[11px] font-semibold text-amberbrand-300 transition cursor-pointer">▶ ${min} perc</button>`
+          )
+          .join("");
+
+      chipWrap.querySelectorAll(".quick-tmr-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = Number(btn.dataset.quickMin);
+          addKitchenTimer(`${recipe.title.slice(0, 18)} (${m}p)`, m);
+        });
+      });
+    }
+
+    document.getElementById("addCustomTimerBtn").addEventListener("click", () => {
+      const lbl = document.getElementById("customTimerLabel").value.trim() || "Időzítő";
+      const mins = Number(document.getElementById("customTimerMin").value) || 5;
+      addKitchenTimer(lbl, mins);
+      document.getElementById("customTimerLabel").value = "";
+    });
+
+    // -------------------------------------------------------------------------
+    // RECEPT MEGTEKINTŐ & FŐZŐMÓD
+    // -------------------------------------------------------------------------
     const viewModal = document.getElementById("viewModal");
     const formModal = document.getElementById("formModal");
 
@@ -824,6 +1116,17 @@
       document.getElementById("vAuthor").textContent = `Feltöltötte: ${recipe.author || "Család"} • Idő: ${recipe.time || "-"} • Alap: ${recipe.servings || 4} adag`;
       document.getElementById("vDesc").textContent = recipe.desc || "";
 
+      const srcLink = document.getElementById("vSourceLink");
+      if (recipe.sourceUrl && /^https?:\/\//i.test(recipe.sourceUrl.trim())) {
+        srcLink.href = recipe.sourceUrl.trim();
+        srcLink.classList.remove("hidden");
+      } else {
+        srcLink.classList.add("hidden");
+      }
+
+      updateModalFavIcon();
+      renderDetectedTimerChips(recipe);
+      renderTimersList(true);
       updateScaleButtons();
       renderIngredientsScaled();
 
@@ -848,6 +1151,10 @@
 
       viewModal.classList.remove("hidden");
     }
+
+    document.getElementById("modalFavBtn").addEventListener("click", () => {
+      if (currentRecipe) toggleFavoriteRecipe(currentRecipe.id);
+    });
 
     function updateScaleButtons() {
       document.querySelectorAll(".scale-btn").forEach((b) => {
@@ -935,11 +1242,9 @@
 
     document.getElementById("wakeLockBtn").addEventListener("click", toggleWakeLock);
 
-    // RECEPT IMPORTÁLÓ (URL JSON-LD + OKOS SZÖVEG PARSER)
-    const impUrlPanel = document.getElementById("impUrlPanel");
-    const impTextPanel = document.getElementById("impTextPanel");
-    const impModeUrlBtn = document.getElementById("impModeUrlBtn");
-    const impModeTextBtn = document.getElementById("impModeTextBtn");
+    // -------------------------------------------------------------------------
+    // OKOS SZÖVEG-BEILLESZTŐ (100% HELYI, HIBA NÉLKÜL)
+    // -------------------------------------------------------------------------
     const importStatus = document.getElementById("importStatus");
 
     function setImportStatus(msg, type = "info") {
@@ -951,55 +1256,16 @@
       else importStatus.classList.add("text-gray-300");
     }
 
-    impModeUrlBtn.addEventListener("click", () => {
-      impUrlPanel.classList.remove("hidden");
-      impTextPanel.classList.add("hidden");
-      impModeUrlBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amberbrand-500 text-slate-950 transition cursor-pointer";
-      impModeTextBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-white transition cursor-pointer";
-      importStatus.classList.add("hidden");
-    });
-
-    impModeTextBtn.addEventListener("click", () => {
-      impTextPanel.classList.remove("hidden");
-      impUrlPanel.classList.add("hidden");
-      impModeTextBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emeraldbrand-500 text-slate-950 transition cursor-pointer";
-      impModeUrlBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-white transition cursor-pointer";
-      importStatus.classList.add("hidden");
-    });
-
-    function decodeHtmlEntities(str) {
-      if (!str) return "";
-      const txt = document.createElement("textarea");
-      txt.innerHTML = String(str);
-      return txt.value.replace(/\s+/g, " ").trim();
-    }
-
     function normalizeIngredientLine(line) {
-      let cleaned = decodeHtmlEntities(line).replace(/^[-•*▪◦‣]\s*/, "").trim();
+      let cleaned = String(line).replace(/^[-•*▪◦‣]\s*/, "").trim();
       const fractions = { "½": "0.5", "¼": "0.25", "¾": "0.75", "⅓": "0.33", "⅔": "0.66", "⅛": "0.125" };
-      cleaned = cleaned.replace(/^(\d+)\s*([½¼¾⅓⅔⅛])/, (_, whole, frac) => {
-        return String(Number(whole) + Number(fractions[frac]));
-      });
+      cleaned = cleaned.replace(/^(\d+)\s*([½¼¾⅓⅔⅛])/, (_, whole, frac) => String(Number(whole) + Number(fractions[frac])));
       cleaned = cleaned.replace(/^([½¼¾⅓⅔⅛])/, (_, frac) => fractions[frac]);
       return cleaned;
     }
 
-    function parseIsoDuration(iso) {
-      if (!iso || typeof iso !== "string") return "";
-      const m = iso.match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/i);
-      if (!m) return iso;
-      const days = Number(m[1] || 0);
-      const hours = Number(m[2] || 0);
-      const mins = Number(m[3] || 0);
-      const parts = [];
-      if (days) parts.push(`${days} nap`);
-      if (hours) parts.push(`${hours} óra`);
-      if (mins) parts.push(`${mins} perc`);
-      return parts.join(" ") || "";
-    }
-
-    function guessCategory(title, rawCat = "") {
-      const text = `${title} ${rawCat}`.toLowerCase();
+    function guessCategory(title) {
+      const text = String(title || "").toLowerCase();
       if (/pizza|tészta|spagetti|lasagne|nokedli|gnocchi|penne|tagliatelle|pizzatészta/.test(text)) return "Pizza & Tészta";
       if (/leves|krémleves|gulyás|húsleves|bableves|raguleves/.test(text)) return "Leves";
       if (/torta|süti|sütemény|tiramisu|palacsinta|muffin|keksz|puding|desszert|fánk|brownie/.test(text)) return "Desszert";
@@ -1008,157 +1274,6 @@
       return "Egyéb";
     }
 
-    function findRecipeJsonLd(node) {
-      if (!node || typeof node !== "object") return null;
-      if (Array.isArray(node)) {
-        for (const item of node) {
-          const found = findRecipeJsonLd(item);
-          if (found) return found;
-        }
-        return null;
-      }
-      const type = node["@type"];
-      const isRecipe = Array.isArray(type)
-        ? type.some((t) => String(t).toLowerCase() === "recipe")
-        : String(type || "").toLowerCase() === "recipe";
-      if (isRecipe) return node;
-
-      if (node["@graph"]) {
-        const foundGraph = findRecipeJsonLd(node["@graph"]);
-        if (foundGraph) return foundGraph;
-      }
-      return null;
-    }
-
-    function extractInstructions(inst) {
-      if (!inst) return [];
-      if (typeof inst === "string") {
-        return inst.split(/\r?\n+/).map((s) => decodeHtmlEntities(s)).filter(Boolean);
-      }
-      const out = [];
-      if (Array.isArray(inst)) {
-        for (const item of inst) {
-          if (typeof item === "string") {
-            const clean = decodeHtmlEntities(item);
-            if (clean) out.push(clean);
-          } else if (item && typeof item === "object") {
-            if (item.text) out.push(decodeHtmlEntities(item.text));
-            else if (item.name && !item.itemListElement) out.push(decodeHtmlEntities(item.name));
-            if (Array.isArray(item.itemListElement)) {
-              out.push(...extractInstructions(item.itemListElement));
-            }
-          }
-        }
-      }
-      return out.map((s) => s.replace(/^\d+[\.\)]\s*/, "").trim()).filter(Boolean);
-    }
-
-    async function fetchHtmlViaProxies(targetUrl) {
-      const proxies = [
-        async (u) => {
-          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
-          if (!res.ok) throw new Error("Proxy 1 hiba");
-          const data = await res.json();
-          if (!data.contents) throw new Error("Üres válasz");
-          return data.contents;
-        },
-        async (u) => {
-          const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(u)}`);
-          if (!res.ok) throw new Error("Proxy 2 hiba");
-          return await res.text();
-        },
-        async (u) => {
-          const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
-          if (!res.ok) throw new Error("Proxy 3 hiba");
-          return await res.text();
-        }
-      ];
-
-      let lastErr = null;
-      for (const fn of proxies) {
-        try {
-          const html = await fn(targetUrl);
-          if (html && html.length > 200) return html;
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error("Nem sikerült letölteni az oldalt.");
-    }
-
-    document.getElementById("importUrlBtn").addEventListener("click", async () => {
-      const url = document.getElementById("importUrlInput").value.trim();
-      if (!url || !/^https?:\/\//i.test(url)) {
-        setImportStatus("Adj meg egy érvényes, https:// kezdetű receptlinket!", "warn");
-        return;
-      }
-
-      const btn = document.getElementById("importUrlBtn");
-      btn.disabled = true;
-      btn.textContent = "Betöltés...";
-      setImportStatus("Oldal lekérése és recept adatok keresése...", "info");
-
-      try {
-        const html = await fetchHtmlViaProxies(url);
-        const docParsed = new DOMParser().parseFromString(html, "text/html");
-        const scripts = Array.from(docParsed.querySelectorAll('script[type="application/ld+json"]'));
-
-        let recipeObj = null;
-        for (const sc of scripts) {
-          try {
-            const parsed = JSON.parse(sc.textContent);
-            recipeObj = findRecipeJsonLd(parsed);
-            if (recipeObj) break;
-          } catch (_) {}
-        }
-
-        if (recipeObj) {
-          const title = decodeHtmlEntities(recipeObj.name || "");
-          const desc = decodeHtmlEntities(recipeObj.description || "").slice(0, 260);
-          const timeStr =
-            parseIsoDuration(recipeObj.totalTime) ||
-            parseIsoDuration(recipeObj.cookTime) ||
-            parseIsoDuration(recipeObj.prepTime) ||
-            "";
-
-          let servings = 4;
-          const yieldVal = Array.isArray(recipeObj.recipeYield) ? recipeObj.recipeYield[0] : recipeObj.recipeYield;
-          if (yieldVal) {
-            const numMatch = String(yieldVal).match(/\d+/);
-            if (numMatch) servings = Number(numMatch[0]);
-          }
-
-          const rawIngs = Array.isArray(recipeObj.recipeIngredient) ? recipeObj.recipeIngredient : [];
-          const cleanIngs = rawIngs.map(normalizeIngredientLine).filter(Boolean);
-          const cleanSteps = extractInstructions(recipeObj.recipeInstructions);
-          const catGuess = guessCategory(title, Array.isArray(recipeObj.recipeCategory) ? recipeObj.recipeCategory.join(" ") : recipeObj.recipeCategory);
-
-          if (title) document.getElementById("fTitle").value = title;
-          document.getElementById("fCategory").value = catGuess;
-          if (timeStr) document.getElementById("fTime").value = timeStr;
-          document.getElementById("fServings").value = servings || 4;
-          document.getElementById("fDesc").value = desc || `Forrás: ${new URL(url).hostname}`;
-          if (cleanIngs.length) document.getElementById("fIngredients").value = cleanIngs.join("\n");
-          if (cleanSteps.length) document.getElementById("fSteps").value = cleanSteps.join("\n");
-
-          setImportStatus(`Siker! Betöltve: ${cleanIngs.length} hozzávaló és ${cleanSteps.length} lépés. Nézd át, majd nyomj a Mentés gombra!`, "success");
-          showToast("Recept sikeresen betöltve a linkből!");
-        } else {
-          const ogTitle = decodeHtmlEntities(docParsed.querySelector('meta[property="og:title"]')?.content || docParsed.title || "");
-          const ogDesc = decodeHtmlEntities(docParsed.querySelector('meta[property="og:description"]')?.content || "").slice(0, 260);
-          if (ogTitle && !document.getElementById("fTitle").value) document.getElementById("fTitle").value = ogTitle;
-          if (ogDesc && !document.getElementById("fDesc").value) document.getElementById("fDesc").value = ogDesc;
-
-          setImportStatus("Ez az oldal nem tartalmaz automatikusan olvasható recept-sémát. Másold ki a szöveget az oldalon, és használd a „📋 Másolt szöveg” fület!", "warn");
-        }
-      } catch (err) {
-        setImportStatus("Nem sikerült elérni ezt az oldalt (védett vagy blokkolja a lekérést). Másold ki a szöveget az oldalon, és válts a „📋 Másolt szöveg” fülre!", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Betöltés linkből";
-      }
-    });
-
     document.getElementById("parseTextBtn").addEventListener("click", () => {
       const raw = document.getElementById("importRawText").value.trim();
       if (!raw) {
@@ -1166,17 +1281,25 @@
         return;
       }
 
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = raw.split(/
+?
+/).map((l) => l.trim()).filter(Boolean);
       const ingredients = [];
       const steps = [];
       let section = "auto";
       let detectedTitle = "";
+      let detectedTime = "";
 
-      const unitRegex = /^(\d+(?:[.,\/]\d+)?|[½¼¾⅓⅔⅛])\s*(g|gr|gramm|dkg|kg|ml|dl|l|liter|ek|evőkanál|tk|teáskanál|kk|kávéskanál|csipet|gerezd|fej|db|darab|csomag|cs\.|bögre|pohár|szelet|szál|ág|konzerv|doboz|üveg|cup|tbsp|tsp|oz|lb)\b/i;
+      const unitRegex = /^(\d+(?:[.,\/]\d+)?|[½¼¾⅓⅔⅛])\s*(g|gr|gramm|dkg|kg|ml|dl|l|liter|ek|evőkanál|tk|teáskanál|kk|kávéskanál|csipet|gerezd|fej|db|darab|csomag|cs\.|bögre|pohár|szelet|szál|ág|konzerv|doboz|üveg|cup|tbsp|tsp|oz|lb) /i;
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const lower = line.toLowerCase();
+
+        if (!detectedTime && /(?:elkészítési idő|idő|sütés|főzés)\s*:\s*(.+)/i.test(line)) {
+          detectedTime = line.replace(/^.*:\s*/, "").trim();
+          continue;
+        }
 
         if (/^(hozzávalók|alapanyagok|ingredients)\s*:?$/i.test(lower)) {
           section = "ingredients";
@@ -1197,7 +1320,7 @@
         } else if (section === "steps") {
           steps.push(line.replace(/^\d+[\.\)]\s*/, "").trim());
         } else {
-          if (unitRegex.test(line) || (line.length < 55 && /\b(só|bors|víz|olaj|liszt|cukor|tojás|élesztő|tej|vaj)\b/i.test(line) && !/[.!?]$/.test(line))) {
+          if (unitRegex.test(line) || (line.length < 55 && / (só|bors|víz|olaj|liszt|cukor|tojás|élesztő|tej|vaj) /i.test(line) && !/[.!?]$/.test(line))) {
             ingredients.push(normalizeIngredientLine(line));
           } else {
             steps.push(line.replace(/^\d+[\.\)]\s*/, "").trim());
@@ -1209,18 +1332,27 @@
         document.getElementById("fTitle").value = detectedTitle;
         document.getElementById("fCategory").value = guessCategory(detectedTitle);
       }
-      if (ingredients.length) document.getElementById("fIngredients").value = ingredients.join("\n");
-      if (steps.length) document.getElementById("fSteps").value = steps.join("\n");
+      if (detectedTime && !document.getElementById("fTime").value.trim()) {
+        document.getElementById("fTime").value = detectedTime;
+      }
+      if (ingredients.length) document.getElementById("fIngredients").value = ingredients.join("
+");
+      if (steps.length) document.getElementById("fSteps").value = steps.join("
+");
 
       setImportStatus(`Szétválogatva: ${ingredients.length} hozzávaló és ${steps.length} lépés. Ellenőrizd, majd mentsd el!`, "success");
       showToast("Szöveg sikeresen szétválogatva!");
     });
 
+    // -------------------------------------------------------------------------
+    // ÚJ / SZERKESZTÉS / TÖRLÉS / ALAPRECEPTEK
+    // -------------------------------------------------------------------------
     document.getElementById("newRecipeBtn").addEventListener("click", () => {
       document.getElementById("formModalTitle").textContent = "Új családi recept";
       document.getElementById("recipeForm").reset();
       document.getElementById("fId").value = "";
-      document.getElementById("importUrlInput").value = "";
+      document.getElementById("fSourceUrl").value = "";
+      document.getElementById("fFavorite").checked = false;
       document.getElementById("importRawText").value = "";
       importStatus.classList.add("hidden");
       formModal.classList.remove("hidden");
@@ -1236,8 +1368,12 @@
       document.getElementById("fTime").value = currentRecipe.time || "";
       document.getElementById("fServings").value = currentRecipe.servings || 4;
       document.getElementById("fDesc").value = currentRecipe.desc || "";
-      document.getElementById("fIngredients").value = (currentRecipe.ingredients || []).join("\n");
-      document.getElementById("fSteps").value = (currentRecipe.steps || []).join("\n");
+      document.getElementById("fSourceUrl").value = currentRecipe.sourceUrl || "";
+      document.getElementById("fFavorite").checked = Boolean(currentRecipe.favorite);
+      document.getElementById("fIngredients").value = (currentRecipe.ingredients || []).join("
+");
+      document.getElementById("fSteps").value = (currentRecipe.steps || []).join("
+");
       importStatus.classList.add("hidden");
       formModal.classList.remove("hidden");
     });
@@ -1255,8 +1391,12 @@
         time: document.getElementById("fTime").value.trim(),
         servings: Number(document.getElementById("fServings").value) || 4,
         desc: document.getElementById("fDesc").value.trim(),
-        ingredients: document.getElementById("fIngredients").value.split("\n").map((s) => s.trim()).filter(Boolean),
-        steps: document.getElementById("fSteps").value.split("\n").map((s) => s.trim()).filter(Boolean),
+        sourceUrl: document.getElementById("fSourceUrl").value.trim(),
+        favorite: document.getElementById("fFavorite").checked,
+        ingredients: document.getElementById("fIngredients").value.split("
+").map((s) => s.trim()).filter(Boolean),
+        steps: document.getElementById("fSteps").value.split("
+").map((s) => s.trim()).filter(Boolean),
         author: authorName
       };
 
@@ -1325,26 +1465,30 @@
           category: "Pizza & Tészta",
           time: "24 óra",
           servings: 4,
+          favorite: true,
+          sourceUrl: "",
           desc: "Levegős szélű, 67%-os hidratációjú pizzatészta pizzakőre vagy acélra.",
           ingredients: ["615 g BL00 pizzaliszt", "412 ml hideg víz", "16.5 g finom só", "1.2 g friss élesztő"],
           steps: [
             "Oldd fel az élesztőt a hideg vízben, majd keverd hozzá a liszt 80%-át.",
             "Add hozzá a sót és a maradék lisztet, dagaszd 10 percig, míg sima nem lesz.",
             "Pihentesd 2 órát szobahőn, formázz 4 db 260 g-os gombócot, és tedd hűtőbe 24–48 órára.",
-            "Sütés előtt 2 órával vedd ki, nyújtsd kézzel, és süsd maximum hőfokon előmelegített kövön."
+            "Sütés előtt 2 órával vedd ki, nyújtsd kézzel, és süsd 20 perc alatt maximum hőfokon előmelegített kövön."
           ]
         },
         {
           title: "Mézes-mustáros csirkemell csíkok",
           category: "Főétel",
-          time: "30 perc",
+          time: "25 perc",
           servings: 4,
+          favorite: true,
+          sourceUrl: "",
           desc: "Szaftos csirkemell krémes, enyhén pikáns mézes-mustáros mártásban.",
           ingredients: ["800 g csirkemell filé", "2 ek dijoni mustár", "2 ek méz", "200 ml főzőtejszín", "2 gerezd fokhagyma", "1 ek olívaolaj"],
           steps: [
-            "A felcsíkozott, sózott-borsozott csirkemellet pirítsd körbe forró serpenyőben, majd tedd félre.",
+            "A felcsíkozott, sózott-borsozott csirkemellet pirítsd körbe forró serpenyőben 8 percig, majd tedd félre.",
             "Ugyanabban a serpenyőben futtasd meg a zúzott fokhagymát, öntsd fel a tejszínnel, keverd bele a mustárt és a mézet.",
-            "Tedd vissza a húst, és kis lángon forrald össze 5–6 perc alatt, míg sűrűsödik."
+            "Tedd vissza a húst, és kis lángon forrald össze 6 perc alatt, míg sűrűsödik."
           ]
         },
         {
@@ -1352,6 +1496,8 @@
           category: "Leves",
           time: "45 perc",
           servings: 4,
+          favorite: false,
+          sourceUrl: "",
           desc: "Selymes, karamellizált sült fokhagymából főzött krémleves pirított kenyérkockával.",
           ingredients: ["2 fej egész fokhagyma", "300 g burgonya kockázva", "800 ml zöldségalaplé", "150 ml habtejszín", "60 g reszelt parmezán", "2 ek olívaolaj"],
           steps: [
@@ -1364,8 +1510,10 @@
         {
           title: "Klasszikus olasz Tiramisu",
           category: "Desszert",
-          time: "30 perc + hűtés",
+          time: "30 perc",
           servings: 6,
+          favorite: false,
+          sourceUrl: "",
           desc: "Eredeti mascarponés desszert erős presszókávéval és holland kakaóporral.",
           ingredients: ["500 g mascarpone", "4 db friss tojás", "100 g porcukor", "250 g babapiskóta", "250 ml erős presszókávé", "3 ek cukrozatlan kakaópor"],
           steps: [
@@ -1412,6 +1560,9 @@
       }
     });
 
+    // -------------------------------------------------------------------------
+    // NAVIGATION, FILTERS & MODAL CLOSE EVENTS
+    // -------------------------------------------------------------------------
     document.querySelectorAll(".main-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".main-tab-btn").forEach((b) => {
@@ -1435,6 +1586,22 @@
       });
     });
 
+    document.getElementById("onlyFavsBtn").addEventListener("click", (e) => {
+      onlyFavorites = !onlyFavorites;
+      e.currentTarget.className = onlyFavorites
+        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500 text-rose-300 transition cursor-pointer flex items-center gap-1.5"
+        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5";
+      renderRecipes();
+    });
+
+    document.getElementById("onlyQuickBtn").addEventListener("click", (e) => {
+      onlyQuick = !onlyQuick;
+      e.currentTarget.className = onlyQuick
+        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-emeraldbrand-500/20 border border-emeraldbrand-500 text-emeraldbrand-300 transition cursor-pointer flex items-center gap-1.5"
+        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5";
+      renderRecipes();
+    });
+
     document.getElementById("searchInput").addEventListener("input", renderRecipes);
     document.getElementById("closeViewModal").addEventListener("click", closeViewModalHandler);
     viewModal.addEventListener("click", (e) => { if (e.target === viewModal) closeViewModalHandler(); });
@@ -1442,6 +1609,9 @@
     document.getElementById("cancelFormBtn").addEventListener("click", () => formModal.classList.add("hidden"));
     formModal.addEventListener("click", (e) => { if (e.target === formModal) formModal.classList.add("hidden"); });
 
+    // -------------------------------------------------------------------------
+    // PRO BAKER'S PERCENTAGE DOUGH & PAN CALCULATOR
+    // -------------------------------------------------------------------------
     const presets = {
       neapolitan: { hyd: 67, salt: 2.7, oil: 0, weight: 260, balls: 4 },
       ny: { hyd: 62, salt: 2.5, oil: 2.5, weight: 290, balls: 4 },
