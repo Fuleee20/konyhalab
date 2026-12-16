@@ -3,20 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#11100f" id="metaThemeColor" />
+  <meta name="theme-color" content="#14110f" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="/konyhalab/manifest.json">
-  <meta name="theme-color" content="#14110f">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="KonyhaLab">
-  <link rel="apple-touch-icon" href="/konyhalab/icon.svg">
+  <meta name="apple-mobile-web-app-title" content="KonyhaLab" />
+  <link rel="manifest" href="/konyhalab/manifest.json" />
+  <link rel="apple-touch-icon" href="/konyhalab/icon-192.png" />
+  <link rel="icon" type="image/png" href="/konyhalab/icon-192.png" />
   <title>KonyhaLab — Családi Receptkönyv, AI Séf & Tésztakalkulátor</title>
-
-  <!-- Inline SVG Favicon & Apple Touch Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d97706'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%2311100f'%3EKL%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23d97706'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%2311100f'%3EKL%3C/text%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -91,6 +85,17 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Splash Screen animációk */
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes splashBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
     }
 
     .theme-card {
@@ -204,7 +209,7 @@
     /* Letisztult nyomtatási nézet */
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
-      #authScreen, #appShell, #formModal, #toastBox, .no-print { display: none !important; }
+      #splashScreen, #offlineBanner, #authScreen, #appShell, #formModal, #toastBox, .no-print { display: none !important; }
       #viewModal {
         position: static !important;
         display: block !important;
@@ -225,6 +230,22 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amberbrand-500 selection:text-slate-950">
+
+  <!-- INDULÓ TÖLTŐKÉPERNYŐ (SPLASH SCREEN) -->
+  <div id="splashScreen" style="position:fixed;inset:0;z-index:9999;background:#14110f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 0.45s ease, visibility 0.45s ease;">
+    <img src="/konyhalab/icon-192.png" alt="KonyhaLab" style="width:88px;height:88px;border-radius:22px;box-shadow:0 0 30px rgba(217,119,36,0.35);animation:splashPulse 1.6s ease-in-out infinite;" />
+    <div style="color:#f7efe6;font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:700;letter-spacing:0.02em;">
+      Konyha<span style="color:#e59a32;">Lab</span>
+    </div>
+    <div style="width:140px;height:4px;background:#2a221d;border-radius:99px;overflow:hidden;">
+      <div style="width:45%;height:100%;background:#e59a32;border-radius:99px;animation:splashBar 1.1s ease-in-out infinite;"></div>
+    </div>
+  </div>
+
+  <!-- OFFLINE JELZŐ SÁV -->
+  <div id="offlineBanner" role="status" class="hidden fixed top-0 left-0 right-0 z-[70] bg-amber-500 text-slate-950 text-center text-xs font-bold py-1.5 px-4 shadow-md">
+    📡 Offline mód — nincs internetkapcsolat, a mentett adatok érhetők el
+  </div>
 
   <!-- Akadálymentes ugrás -->
   <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amberbrand-500 focus:text-slate-950 focus:font-bold focus:text-sm">
@@ -990,12 +1011,16 @@
 
         <div>
           <label for="fIngredients" class="block text-xs font-semibold theme-text-sub mb-1.5">Hozzávalók (soronként egy, szám + mértékegység elöl) *</label>
-          <textarea id="fIngredients" rows="5" required placeholder="500 g pizzaliszt&#10;335 ml hideg víz&#10;13 g só&#10;1 g friss élesztő" class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border font-mono text-xs sm:text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
+          <textarea id="fIngredients" rows="5" required placeholder="500 g pizzaliszt
+335 ml hideg víz
+13 g só
+1 g friss élesztő" class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border font-mono text-xs sm:text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
         </div>
 
         <div>
           <label for="fSteps" class="block text-xs font-semibold theme-text-sub mb-1.5">Elkészítés lépései (soronként egy lépés) *</label>
-          <textarea id="fSteps" rows="5" required placeholder="Keverd össze a lisztet és a vizet, pihentesd 30 percet.&#10;Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
+          <textarea id="fSteps" rows="5" required placeholder="Keverd össze a lisztet és a vizet, pihentesd 30 percet.
+Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
         </div>
 
         <label class="flex items-center gap-2.5 text-xs sm:text-sm theme-text-main cursor-pointer select-none min-h-[40px]">
@@ -2656,7 +2681,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
       }[m]));
     }
 
@@ -2664,6 +2689,8 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     recalcDough();
     window.__appReady = true;
   </script>
+
+  <!-- SERVICE WORKER + SPLASH SCREEN + OFFLINE JELZŐ -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -2672,8 +2699,25 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         });
       });
     }
+
+    window.addEventListener("load", () => {
+      const splash = document.getElementById("splashScreen");
+      if (splash) {
+        setTimeout(() => {
+          splash.style.opacity = "0";
+          splash.style.visibility = "hidden";
+          setTimeout(() => splash.remove(), 500);
+        }, 650);
+      }
+    });
+
+    function updateOfflineBanner() {
+      const banner = document.getElementById("offlineBanner");
+      if (banner) banner.classList.toggle("hidden", navigator.onLine);
+    }
+    window.addEventListener("online", updateOfflineBanner);
+    window.addEventListener("offline", updateOfflineBanner);
+    updateOfflineBanner();
   </script>
-</body>
-</html>
 </body>
 </html>
