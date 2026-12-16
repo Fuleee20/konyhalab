@@ -1,0 +1,20 @@
+{
+  "name": "KonyhaLab",
+  "short_name": "KonyhaLab",
+  "description": "Családi privát receptkönyv, tészta- és sütőkalkulátor, főzőmód és AI Séf.",
+  "start_url": "/konyhalab/",
+  "scope": "/konyhalab/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "lang": "hu",
+  "icons": [
+    {
+      "src": "/konyhalab/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
