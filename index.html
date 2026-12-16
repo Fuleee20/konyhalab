@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#11100f" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>KonyhaLab — Családi Receptkönyv & Tésztakalkulátor</title>
+  <title>KonyhaLab — Családi Receptkönyv, AI Séf & Tésztakalkulátor</title>
 
   <!-- Inline SVG Favicon & Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d97706'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%2311100f'%3EKL%3C/text%3E%3C/svg%3E" />
@@ -256,7 +256,7 @@
       </div>
 
       <p class="text-sm theme-text-muted leading-relaxed mb-6">
-        Közös családi recepttár és pék-százalékos tésztakalkulátor. A tartalom megtekintéséhez lépj be a családi fiókoddal.
+        Közös családi recepttár, AI Séf és pék-százalékos tésztakalkulátor. A tartalom megtekintéséhez lépj be a családi fiókoddal.
       </p>
 
       <form id="loginForm" class="space-y-4" onsubmit="return false;">
@@ -305,10 +305,13 @@
         </div>
 
         <nav aria-label="Fő navigáció" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1 theme-card p-1 rounded-2xl border">
-          <button type="button" data-tab="recipesTab" class="main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]">
+          <button type="button" data-tab="recipesTab" class="main-tab-btn flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]">
             📖 Receptkönyv
           </button>
-          <button type="button" data-tab="calcTab" class="main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]">
+          <button type="button" data-tab="aiChefTab" class="main-tab-btn flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]">
+            🧑‍🍳 AI Séf
+          </button>
+          <button type="button" data-tab="calcTab" class="main-tab-btn flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]">
             🍕 Tészta & Sütő
           </button>
         </nav>
@@ -336,7 +339,9 @@
 
     <main id="mainContent" class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 flex-1">
 
-      <!-- TAB 1: CSALÁDI RECEPTKÖNYV -->
+      <!-- ================================================================= -->
+      <!-- TAB 1: CSALÁDI RECEPTKÖNYV                                        -->
+      <!-- ================================================================= -->
       <section id="recipesTab" class="fade-in space-y-5">
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div class="relative flex-1">
@@ -397,7 +402,163 @@
         <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </section>
 
-      <!-- TAB 2: PROFI PÉK-SZÁZALÉKOS TÉSZTA, TEPSI & SÜTŐ KALKULÁTOR -->
+      <!-- ================================================================= -->
+      <!-- TAB 2: AI SÉF (MIT FŐZZEK MA? — GEMINI API + FIRESTORE KULCS)     -->
+      <!-- ================================================================= -->
+      <section id="aiChefTab" class="hidden fade-in space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Bal oldal: Bemenet & Beállítások -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="rounded-3xl theme-card border p-5 sm:p-6 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-semibold">GEMINI AI SÉF</span>
+                  <h2 class="font-serif text-2xl font-bold theme-text-main mt-0.5">Mit főzzek ma?</h2>
+                </div>
+                <button type="button" id="toggleAiSettingsBtn" class="px-3 py-1.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center gap-1.5 min-h-[36px]" title="Gemini API kulcs beállítása">
+                  <span>⚙️</span>
+                  <span id="aiKeyBadge" class="font-mono text-[11px]">Kulcs</span>
+                </button>
+              </div>
+
+              <!-- API Kulcs beállító doboz (Firestore-ban mentve, nincs a GitHub kódban!) -->
+              <div id="aiSettingsBox" class="hidden p-4 rounded-2xl theme-elevated border border-amberbrand-500/35 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold theme-text-main">🔑 Családi Gemini API kulcs</span>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amberbrand-400 underline hover:opacity-80">Ingyenes kulcs kérése →</a>
+                </div>
+                <p class="text-[11px] theme-text-muted leading-relaxed">
+                  A kulcs a privát Firebase adatbázisba mentődik (a GitHub kódban nem látszik), így elég egyszer megadnod, és minden családtagnak működik.
+                </p>
+                <div class="flex gap-2">
+                  <input type="password" id="aiApiKeyInput" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl theme-card border font-mono text-xs theme-text-main focus:outline-none focus:border-amberbrand-500" />
+                  <button type="button" id="saveAiKeyBtn" class="px-3.5 py-2 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+                    Mentés
+                  </button>
+                </div>
+                <div id="aiKeyStatusText" class="text-[11px] theme-text-muted"></div>
+              </div>
+
+              <div>
+                <label for="aiFridgeInput" class="block text-xs font-semibold theme-text-sub mb-1.5">Mi van itthon a hűtőben / kamrában? *</label>
+                <textarea id="aiFridgeInput" rows="4" placeholder="pl. fél kiló csirkemell, főzőtejszín, fokhagyma, spagetti, sajt, meg egy kis bacon. Valami krémes, gyors kaja kéne..." class="w-full px-3.5 py-3 rounded-2xl theme-elevated border text-sm theme-text-main placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-amberbrand-500"></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="aiMaxTime" class="block text-xs font-medium theme-text-sub mb-1">Időkeret</label>
+                  <select id="aiMaxTime" class="w-full px-3 py-2.5 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[42px]">
+                    <option value="mindegy">Bármennyi idő</option>
+                    <option value="20 perc">Villámgyors (≤ 20 perc)</option>
+                    <option value="30 perc" selected>Gyors (≤ 30 perc)</option>
+                    <option value="45 perc">Közepes (≤ 45 perc)</option>
+                    <option value="60+ perc">Ráérős (60+ perc)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="aiServings" class="block text-xs font-medium theme-text-sub mb-1">Hány főre?</label>
+                  <select id="aiServings" class="w-full px-3 py-2.5 rounded-xl theme-elevated border text-xs sm:text-sm font-mono theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[42px]">
+                    <option value="2">2 fő</option>
+                    <option value="4" selected>4 fő</option>
+                    <option value="6">6 fő</option>
+                    <option value="8">8 fő</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="aiStyle" class="block text-xs font-medium theme-text-sub mb-1">Hangulat / diéta / extra kérés</label>
+                <select id="aiStyle" class="w-full px-3 py-2.5 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[42px]">
+                  <option value="házias, laktató és ízletes">Házias & laktató</option>
+                  <option value="fitt, magas fehérjetartalmú, könnyed">💪 Fitt / magas fehérje</option>
+                  <option value="olaszos, tésztás vagy pizzás jellegű">🇮🇹 Olaszos</option>
+                  <option value="egyserpenyős vagy tepsis, kevés mosogatással">🍳 Egyserpenyős / tepsis</option>
+                  <option value="enyhén csípős, pikáns">🌶️ Pikáns / csípős</option>
+                  <option value="édes desszert vagy sütemény">🍰 Desszert / édesség</option>
+                </select>
+              </div>
+
+              <button type="button" id="aiGenerateBtn" class="w-full py-3.5 px-5 rounded-2xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-2 min-h-[48px]">
+                <span>✨</span>
+                <span id="aiGenerateBtnText">Recept kitalálása</span>
+              </button>
+
+              <div id="aiErrorBox" role="alert" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-500/35 text-red-700 dark:text-red-300 text-xs leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Jobb oldal: Generált recept előnézet -->
+          <div class="lg:col-span-7">
+            <div id="aiEmptyState" class="rounded-3xl theme-card border p-8 sm:p-12 text-center space-y-3">
+              <div class="text-4xl">🧑‍🍳</div>
+              <h3 class="font-serif text-xl font-bold theme-text-main">Írd le, mid van itthon!</h3>
+              <p class="text-sm theme-text-muted max-w-md mx-auto leading-relaxed">
+                Az AI Séf a meglévő alapanyagaidból összerak egy komplett, pontosan kimért receptet, amit egy kattintással elmenthetsz a közös családi receptkönyvbe.
+              </p>
+              <div class="pt-2 flex flex-wrap justify-center gap-2">
+                <button type="button" data-sample="500 g csirkemell, főzőtejszín, fokhagyma, sajt, tészta" class="ai-sample-btn px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub hover:theme-text-main cursor-pointer transition">🍗 Csirke + tejszín + tészta</button>
+                <button type="button" data-sample="krumpli, kolbász, hagyma, tojás, tejföl, sajt" class="ai-sample-btn px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub hover:theme-text-main cursor-pointer transition">🥔 Krumpli + kolbász + tejföl</button>
+                <button type="button" data-sample="túró, tojás, liszt, cukor, citrom, tejföl" class="ai-sample-btn px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub hover:theme-text-main cursor-pointer transition">🍋 Túró + citrom desszert</button>
+              </div>
+            </div>
+
+            <div id="aiLoadingState" class="hidden rounded-3xl theme-card border p-10 text-center space-y-4">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-amberbrand-500/20 border border-amberbrand-500/40 flex items-center justify-center text-2xl animate-bounce">🍳</div>
+              <div>
+                <h3 class="font-serif text-xl font-bold theme-text-main">A séf épp kitalálja a fogást...</h3>
+                <p class="text-xs theme-text-muted mt-1">Hozzávalók kimérése és lépések összeállítása</p>
+              </div>
+            </div>
+
+            <div id="aiResultCard" class="hidden rounded-3xl theme-card border border-amberbrand-500/40 overflow-hidden fade-in">
+              <div class="p-5 sm:p-6 theme-elevated/60 border-b border-stone-200 dark:border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span id="aiResCat" class="px-2.5 py-0.5 rounded-lg bg-amberbrand-500/15 text-amberbrand-400 font-mono text-xs font-semibold"></span>
+                    <span id="aiResTime" class="px-2.5 py-0.5 rounded-lg theme-card border font-mono text-xs theme-text-sub"></span>
+                    <span id="aiResServings" class="px-2.5 py-0.5 rounded-lg theme-card border font-mono text-xs theme-text-sub"></span>
+                  </div>
+                  <span id="aiModelUsed" class="font-mono text-[10px] theme-text-muted"></span>
+                </div>
+                <h3 id="aiResTitle" class="font-serif text-2xl sm:text-3xl font-bold theme-text-main leading-tight"></h3>
+                <p id="aiResDesc" class="text-sm theme-text-sub mt-2 italic leading-relaxed"></p>
+              </div>
+
+              <div class="p-5 sm:p-6 space-y-5">
+                <div>
+                  <h4 class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-bold mb-2.5">HOZZÁVALÓK</h4>
+                  <ul id="aiResIngs" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></ul>
+                </div>
+
+                <div>
+                  <h4 class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold mb-2.5">ELKÉSZÍTÉS</h4>
+                  <ol id="aiResSteps" class="space-y-2 text-sm"></ol>
+                </div>
+
+                <div class="pt-4 border-t border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                  <button type="button" id="aiRegenerateBtn" class="px-4 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer min-h-[42px]">
+                    🔄 Kérek másik ötletet
+                  </button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="aiEditBeforeSaveBtn" class="px-4 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub hover:theme-text-main transition cursor-pointer min-h-[42px]">
+                      ✏️ Szerkesztés
+                    </button>
+                    <button type="button" id="aiSaveRecipeBtn" class="px-5 py-2.5 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-md transition cursor-pointer min-h-[42px]">
+                      💾 Mentés a receptkönyvbe
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: PROFI PÉK-SZÁZALÉKOS TÉSZTA, TEPSI & SÜTŐ KALKULÁTOR       -->
+      <!-- ================================================================= -->
       <section id="calcTab" class="hidden fade-in">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -491,7 +652,6 @@
           </div>
 
           <div class="lg:col-span-5 space-y-5">
-            <!-- Pontos kimérés -->
             <div class="rounded-3xl theme-card border border-amberbrand-500/40 p-5 sm:p-6">
               <div class="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-3.5 mb-3">
                 <h3 class="font-serif text-xl font-bold theme-text-main">Pontos Kimérés</h3>
@@ -529,7 +689,6 @@
               </div>
             </div>
 
-            <!-- Sütési hőfok & Légkeverés-átváltó -->
             <div class="rounded-3xl theme-card border p-5 sm:p-6 space-y-3.5">
               <div class="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-3">
                 <h3 class="font-serif text-lg font-bold theme-text-main">🔥 Sütő & Légkeverés-átváltó</h3>
@@ -550,7 +709,6 @@
               </div>
             </div>
 
-            <!-- Tepsiméret-átváltó -->
             <div class="rounded-3xl theme-card border p-5 sm:p-6 space-y-4">
               <h3 class="font-serif text-lg font-bold theme-text-main border-b border-stone-200 dark:border-white/10 pb-3">
                 Tepsiméret-átváltó
@@ -610,7 +768,6 @@
   <div id="viewModal" role="dialog" aria-modal="true" aria-labelledby="vTitle" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5">
     <div id="viewModalDialog" class="relative w-full max-w-3xl rounded-t-3xl sm:rounded-3xl theme-card border shadow-2xl overflow-hidden h-[94dvh] sm:h-auto sm:max-h-[92vh] flex flex-col">
 
-      <!-- Ugrálásmentes lebegő sticky sáv (akkor csúszik be, ha a cím elgördült) -->
       <div id="viewStickyBar" class="no-print absolute top-0 left-0 right-0 z-20 px-4 sm:px-6 py-2.5 theme-header backdrop-blur-xl border-b flex items-center justify-between gap-3">
         <button type="button" id="stickyBackTopBtn" class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer group" title="Vissza a recept tetejére">
           <span class="px-2 py-0.5 rounded-md bg-amberbrand-500/20 text-amberbrand-400 font-mono text-[11px] font-bold shrink-0">↑</span>
@@ -623,12 +780,9 @@
         </div>
       </div>
 
-      <!-- Teljes, vajpuha görgethető recept konténer -->
       <div id="viewScrollArea" class="overflow-y-auto flex-1">
-        <!-- Sentinel az IntersectionObserver számára -->
         <div id="viewTopSentinel" class="h-1 w-full"></div>
 
-        <!-- Fejléc (természetesen görgetődik el, nulla ugrálással) -->
         <div class="p-5 sm:p-7 theme-elevated/50 border-b border-stone-200 dark:border-white/10">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
@@ -648,7 +802,6 @@
             </div>
           </div>
 
-          <!-- Főzővezérlők: Adagszorzó + Konyhapult (Aa+) + Ébrentartás + Nyomtatás -->
           <div class="no-print mt-5 pt-4 border-t border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs theme-text-muted mr-1">Adag:</span>
@@ -673,7 +826,6 @@
             </div>
           </div>
 
-          <!-- Konyhai Időzítők -->
           <div class="no-print mt-4 pt-4 border-t border-stone-200/80 dark:border-white/10 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberbrand-400">⏱️ KONYHAI IDŐZÍTŐK</span>
@@ -689,11 +841,9 @@
           </div>
         </div>
 
-        <!-- Recept törzs -->
         <div class="p-5 sm:p-7 space-y-6">
           <p id="vDesc" class="text-sm sm:text-base theme-text-sub leading-relaxed italic"></p>
 
-          <!-- Főzési haladásjelző sáv -->
           <div class="no-print space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-mono uppercase tracking-wider theme-text-muted font-semibold">Főzési haladás</span>
@@ -718,7 +868,6 @@
             <ol id="vStepList" class="space-y-2.5"></ol>
           </div>
 
-          <!-- Alsó műveletek -->
           <div class="no-print pt-5 border-t border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 pb-4">
             <button type="button" id="duplicateRecipeBtn" class="px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer min-h-[42px]">
               📋 Saját verzió mentése
@@ -747,7 +896,6 @@
         <button type="button" id="closeFormModal" aria-label="Űrlap bezárása" class="w-10 h-10 rounded-xl theme-elevated border theme-text-main font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <!-- INTELLIGENS RECEPT-FELISMERŐ -->
       <div id="smartTextBox" class="mb-5 p-4 rounded-2xl theme-elevated border border-amberbrand-500/35 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-mono text-xs font-bold text-amberbrand-400">🧠 INTELLIGENS RECEPT-FELISMERŐ</span>
@@ -808,7 +956,6 @@
           </div>
         </div>
 
-        <!-- Alkalom / szezon címkék választó -->
         <div>
           <span class="block text-xs font-semibold theme-text-sub mb-2">Alkalom / szezon címkék (opcionális)</span>
           <div class="flex flex-wrap gap-2" id="fTagsGroup">
@@ -869,7 +1016,7 @@
     });
   </script>
 
-  <!-- FIREBASE AUTH + FIRESTORE + EDITORIAL UI + TIMERS + PARSER + CALCULATORS -->
+  <!-- FIREBASE AUTH + FIRESTORE + AI CHEF + EDITORIAL UI + TIMERS + PARSER -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -885,6 +1032,8 @@
       updateDoc,
       deleteDoc,
       doc,
+      getDoc,
+      setDoc,
       onSnapshot,
       serverTimestamp,
       query,
@@ -959,6 +1108,11 @@
     let timers = [];
     let timerInterval = null;
 
+    // AI Séf állapot
+    let geminiApiKey = localStorage.getItem("konyhalab_gemini_key") || "";
+    let lastAiRecipe = null;
+    let previousAiTitles = [];
+
     const authScreen = document.getElementById("authScreen");
     const appShell = document.getElementById("appShell");
     const authError = document.getElementById("authError");
@@ -989,6 +1143,7 @@
       appShell.classList.remove("hidden");
       document.getElementById("currentUserLabel").textContent = "előnézet (helyi)";
       document.getElementById("syncStatusDot").className = "w-2 h-2 rounded-full bg-amberbrand-500";
+      updateAiKeyUi();
       renderRecipes();
       showToast("Előnézeti mód aktív (helyi memória)", true);
     });
@@ -1001,24 +1156,11 @@
       if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-login-credentials") {
         return "Hibás e-mail cím vagy jelszó. Ellenőrizd, hogy a felhasználó létezik a Firebase Authentication → Users alatt!";
       }
-      if (code === "auth/invalid-email") {
-        return "Érvénytelen e-mail cím formátum.";
-      }
-      if (code === "auth/operation-not-allowed") {
-        return "A Firebase Authentication → Sign-in method alatt még nincs bekapcsolva az Email/Password belépés!";
-      }
-      if (code === "auth/unauthorized-domain") {
-        return "Ez a domain (" + window.location.hostname + ") még nincs engedélyezve a Firebase Authentication → Settings → Authorized domains alatt!";
-      }
-      if (code === "auth/network-request-failed") {
-        return "Hálózati hiba. Ellenőrizd az internetkapcsolatot (vagy hirdetésblokkoló blokkolja a Firebase-t).";
-      }
-      if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") {
-        return "Érvénytelen Firebase API kulcs. Ellenőrizd a firebaseConfig-ot!";
-      }
-      if (code === "auth/too-many-requests") {
-        return "Túl sok sikertelen próbálkozás. Várj pár percet, és próbáld újra!";
-      }
+      if (code === "auth/invalid-email") return "Érvénytelen e-mail cím formátum.";
+      if (code === "auth/operation-not-allowed") return "A Firebase Authentication → Sign-in method alatt még nincs bekapcsolva az Email/Password belépés!";
+      if (code === "auth/unauthorized-domain") return "Ez a domain (" + window.location.hostname + ") még nincs engedélyezve a Firebase Authentication → Settings → Authorized domains alatt!";
+      if (code === "auth/network-request-failed") return "Hálózati hiba. Ellenőrizd az internetkapcsolatot.";
+      if (code === "auth/too-many-requests") return "Túl sok sikertelen próbálkozás. Várj pár percet, és próbáld újra!";
       return `Belépési hiba (${code || "ismeretlen"}): ${err?.message || ""}`;
     }
 
@@ -1074,6 +1216,7 @@
           document.getElementById("currentUserLabel").textContent = (user.email || "család").split("@")[0];
           document.getElementById("syncStatusDot").className = "w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse";
           subscribeToRecipes();
+          loadAiKeyFromFirestore();
         } else if (!isPreviewMode) {
           if (unsubscribeRecipes) {
             unsubscribeRecipes();
@@ -1108,6 +1251,278 @@
       );
     }
 
+    // =========================================================================
+    // AI SÉF: FIRESTORE KULCSKEZELÉS + GEMINI API HÍVÁS
+    // =========================================================================
+    function updateAiKeyUi() {
+      const badge = document.getElementById("aiKeyBadge");
+      const statusTxt = document.getElementById("aiKeyStatusText");
+      const input = document.getElementById("aiApiKeyInput");
+      if (geminiApiKey) {
+        badge.textContent = "Aktív ✓";
+        badge.className = "font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold";
+        statusTxt.textContent = "Családi Gemini API kulcs beállítva és használatra kész.";
+        if (input && !input.value) input.placeholder = "•••••••••••• (beállítva)";
+      } else {
+        badge.textContent = "Beállítás";
+        badge.className = "font-mono text-[11px] text-amberbrand-400 font-bold";
+        statusTxt.textContent = "Még nincs megadva API kulcs. Kérj egy ingyenes kulcsot a fenti linken!";
+      }
+    }
+
+    async function loadAiKeyFromFirestore() {
+      if (!db) {
+        updateAiKeyUi();
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "settings", "ai"));
+        if (snap.exists() && snap.data().geminiKey) {
+          geminiApiKey = String(snap.data().geminiKey).trim();
+          localStorage.setItem("konyhalab_gemini_key", geminiApiKey);
+        }
+      } catch (err) {
+        console.warn("Nem sikerült beolvasni a settings/ai kulcsot:", err.message);
+      }
+      updateAiKeyUi();
+    }
+
+    document.getElementById("toggleAiSettingsBtn").addEventListener("click", () => {
+      document.getElementById("aiSettingsBox").classList.toggle("hidden");
+    });
+
+    document.getElementById("saveAiKeyBtn").addEventListener("click", async () => {
+      const val = document.getElementById("aiApiKeyInput").value.trim();
+      if (!val || val.length < 20) {
+        showToast("Adj meg egy érvényes Gemini API kulcsot!", true);
+        return;
+      }
+      geminiApiKey = val;
+      localStorage.setItem("konyhalab_gemini_key", val);
+      document.getElementById("aiApiKeyInput").value = "";
+
+      if (db && !isPreviewMode) {
+        try {
+          await setDoc(doc(db, "settings", "ai"), {
+            geminiKey: val,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          showToast("🔑 API kulcs elmentve a családi felhőbe!");
+        } catch (err) {
+          showToast("Helyben elmentve, de a felhőbe mentéshez engedélyezd a settings kollekciót a Firestore Rules-ban.", true);
+        }
+      } else {
+        showToast("🔑 API kulcs elmentve helyben!");
+      }
+      updateAiKeyUi();
+      document.getElementById("aiSettingsBox").classList.add("hidden");
+    });
+
+    document.querySelectorAll(".ai-sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("aiFridgeInput").value = btn.dataset.sample;
+      });
+    });
+
+    async function callGeminiRecipe(ingredientsText, maxTime, servings, style, avoidTitles = []) {
+      const models = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+      const avoidLine = avoidTitles.length
+        ? `\nFONTOS: Ne ismételd meg ezeket a korábban javasolt ételeket: ${avoidTitles.join(", ")}. Találj ki teljesen más fogást!`
+        : "";
+
+      const prompt = `Te egy kreatív, gyakorlatias magyar családi séf vagy.
+A felhasználó ezekből az otthon lévő alapanyagokból szeretne főzni (alap fűszerek, só, bors, olaj, víz, liszt nyugodtan feltételezhető):
+"${ingredientsText}"
+
+Követelmények:
+- Elkészítési időkeret: ${maxTime}
+- Adag: ${servings} fő
+- Stílus / hangulat: ${style}${avoidLine}
+
+Válaszolj KIZÁRÓLAG egyetlen érvényes JSON objektummal, markdown vagy extra szöveg nélkül, pontosan ezzel a szerkezettel:
+{
+  "title": "Étvágygerjesztő magyar receptnév",
+  "category": "Pizza & Tészta" | "Főétel" | "Leves" | "Desszert" | "Péksütemény" | "Egyéb",
+  "time": "pl. 25 perc",
+  "servings": ${Number(servings) || 4},
+  "desc": "1-2 mondatos, ínycsiklandó leírás és tipp",
+  "tags": ["Hétvégi" | "Vendégváró" | "Karácsony" | "Bogrács" | "Fitt" - max 2 db, ha illik],
+  "ingredients": ["500 g csirkemell filé", "200 ml főzőtejszín", "2 gerezd fokhagyma"],
+  "steps": ["Első konkrét, érthető lépés időtartammal ha releváns.", "Második lépés..."]
+}
+
+Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g ...", "2 ek ...", "1 csipet ..."), hogy az adagszorzó működjön rajta!`;
+
+      let lastError = null;
+      for (const model of models) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": geminiApiKey
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  temperature: 0.85
+                }
+              })
+            }
+          );
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `HTTP ${res.status}`;
+            if (res.status === 400 || res.status === 403) {
+              throw new Error(`API kulcs vagy jogosultság hiba: ${errMsg}`);
+            }
+            lastError = new Error(`${model}: ${errMsg}`);
+            continue;
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            lastError = new Error(`${model}: üres válasz`);
+            continue;
+          }
+
+          const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          const parsed = JSON.parse(cleanJson);
+          if (!parsed.title || !Array.isArray(parsed.ingredients) || !Array.isArray(parsed.steps)) {
+            throw new Error("Hiányos receptformátum érkezett.");
+          }
+          return { recipe: parsed, model };
+        } catch (err) {
+          if (err.message.includes("API kulcs")) throw err;
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("Nem sikerült kapcsolódni a Gemini API-hoz.");
+    }
+
+    async function runAiChef(isRegenerate = false) {
+      const errBox = document.getElementById("aiErrorBox");
+      errBox.classList.add("hidden");
+
+      if (!geminiApiKey) {
+        document.getElementById("aiSettingsBox").classList.remove("hidden");
+        errBox.textContent = "Előbb add meg a fenti ⚙️ mezőben az ingyenes Google AI Studio Gemini API kulcsodat!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const fridgeText = document.getElementById("aiFridgeInput").value.trim();
+      if (!fridgeText) {
+        errBox.textContent = "Írd be előbb, milyen alapanyagok vannak otthon!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!isRegenerate) previousAiTitles = [];
+
+      const maxTime = document.getElementById("aiMaxTime").value;
+      const servings = document.getElementById("aiServings").value;
+      const style = document.getElementById("aiStyle").value;
+
+      const genBtn = document.getElementById("aiGenerateBtn");
+      genBtn.disabled = true;
+      document.getElementById("aiGenerateBtnText").textContent = "Gondolkodom...";
+      document.getElementById("aiEmptyState").classList.add("hidden");
+      document.getElementById("aiResultCard").classList.add("hidden");
+      document.getElementById("aiLoadingState").classList.remove("hidden");
+
+      try {
+        const { recipe, model } = await callGeminiRecipe(fridgeText, maxTime, servings, style, previousAiTitles);
+        lastAiRecipe = recipe;
+        previousAiTitles.push(recipe.title);
+
+        document.getElementById("aiResCat").textContent = recipe.category || "Főétel";
+        document.getElementById("aiResTime").textContent = `⏱️ ${recipe.time || maxTime}`;
+        document.getElementById("aiResServings").textContent = `🍽️ ${recipe.servings || servings} adag`;
+        document.getElementById("aiModelUsed").textContent = model;
+        document.getElementById("aiResTitle").textContent = recipe.title;
+        document.getElementById("aiResDesc").textContent = recipe.desc || "";
+
+        document.getElementById("aiResIngs").innerHTML = (recipe.ingredients || [])
+          .map((ing) => `<li class="px-3 py-2 rounded-xl theme-elevated border theme-text-main">• ${escapeHtml(ing)}</li>`)
+          .join("");
+
+        document.getElementById("aiResSteps").innerHTML = (recipe.steps || [])
+          .map((st, idx) => `<li class="p-3 rounded-xl theme-elevated border theme-text-main flex gap-2.5"><span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${String(idx + 1).padStart(2, "0")}.</span><span>${escapeHtml(st)}</span></li>`)
+          .join("");
+
+        document.getElementById("aiLoadingState").classList.add("hidden");
+        document.getElementById("aiResultCard").classList.remove("hidden");
+        showToast("🧑‍🍳 Elkészült a receptjavaslat!");
+      } catch (err) {
+        document.getElementById("aiLoadingState").classList.add("hidden");
+        if (lastAiRecipe) document.getElementById("aiResultCard").classList.remove("hidden");
+        else document.getElementById("aiEmptyState").classList.remove("hidden");
+        errBox.textContent = `AI hiba: ${err.message}`;
+        errBox.classList.remove("hidden");
+      } finally {
+        genBtn.disabled = false;
+        document.getElementById("aiGenerateBtnText").textContent = "Recept kitalálása";
+      }
+    }
+
+    document.getElementById("aiGenerateBtn").addEventListener("click", () => runAiChef(false));
+    document.getElementById("aiRegenerateBtn").addEventListener("click", () => runAiChef(true));
+
+    document.getElementById("aiEditBeforeSaveBtn").addEventListener("click", () => {
+      if (!lastAiRecipe) return;
+      openFormWithRecipe({ ...lastAiRecipe, id: "", sourceUrl: "", favorite: false }, true);
+      document.getElementById("fTitle").value = lastAiRecipe.title;
+      document.getElementById("formModalTitle").textContent = "AI recept átnézése és mentése";
+    });
+
+    document.getElementById("aiSaveRecipeBtn").addEventListener("click", async () => {
+      if (!lastAiRecipe) return;
+      const validCats = ["Pizza & Tészta", "Főétel", "Leves", "Desszert", "Péksütemény", "Egyéb"];
+      const cat = validCats.includes(lastAiRecipe.category) ? lastAiRecipe.category : "Főétel";
+      const validTags = ["Hétvégi", "Vendégváró", "Karácsony", "Bogrács", "Fitt"];
+      const cleanTags = Array.isArray(lastAiRecipe.tags) ? lastAiRecipe.tags.filter((t) => validTags.includes(t)) : [];
+      const authorName = isPreviewMode
+        ? "AI Séf (előnézet)"
+        : `${auth?.currentUser?.email?.split("@")[0] || "Család"} + AI`;
+
+      const payload = {
+        title: String(lastAiRecipe.title).trim(),
+        category: cat,
+        time: String(lastAiRecipe.time || "30 perc").trim(),
+        servings: Number(lastAiRecipe.servings) || 4,
+        desc: String(lastAiRecipe.desc || "").trim(),
+        sourceUrl: "",
+        favorite: false,
+        tags: cleanTags,
+        ingredients: (lastAiRecipe.ingredients || []).map((s) => String(s).trim()).filter(Boolean),
+        steps: (lastAiRecipe.steps || []).map((s) => String(s).trim()).filter(Boolean),
+        author: authorName
+      };
+
+      if (isPreviewMode) {
+        recipes.unshift({ id: "ai_" + Date.now(), ...payload });
+        renderRecipes();
+        showToast("💾 AI recept elmentve a receptkönyvbe!");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "recipes"), { ...payload, createdAt: serverTimestamp() });
+        showToast("💾 AI recept elmentve a családi felhőbe!");
+      } catch (err) {
+        showToast("Mentési hiba: " + err.message, true);
+      }
+    });
+
+    // =========================================================================
+    // RECEPTKÖNYV LOGIKA
+    // =========================================================================
     function parseMinutesFromTime(timeStr) {
       if (!timeStr) return null;
       const lower = String(timeStr).toLowerCase();
@@ -1196,7 +1611,7 @@
           <div class="col-span-full rounded-3xl theme-card border p-10 text-center space-y-2">
             <div class="text-2xl">🍳</div>
             <p class="text-sm theme-text-main font-medium">Nincs találat a kiválasztott szűrőkkel.</p>
-            <p class="text-xs theme-text-muted">Próbáld kikapcsolni a szűrőket, vagy kattints az <strong class="text-amberbrand-400">„+ Új recept”</strong> gombra!</p>
+            <p class="text-xs theme-text-muted">Próbáld kikapcsolni a szűrőket, vagy kérj egy új ötletet az <strong class="text-amberbrand-400">🧑‍🍳 AI Séftől</strong>!</p>
           </div>
         `;
         return;
@@ -1249,7 +1664,6 @@
       });
     }
 
-    // 🎲 Mit főzzünk ma?
     document.getElementById("randomRecipeBtn").addEventListener("click", () => {
       const pool = getFilteredRecipes();
       if (pool.length === 0) {
@@ -1261,7 +1675,6 @@
       showToast(`🎲 Mai tipp: ${pick.title}`);
     });
 
-    // 💾 JSON biztonsági mentés
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       if (recipes.length === 0) {
         showToast("Még nincs menthető recept.", true);
@@ -1468,7 +1881,6 @@
     const viewStickyBar = document.getElementById("viewStickyBar");
     const viewTopSentinel = document.getElementById("viewTopSentinel");
 
-    // IntersectionObserver: ha a felső sentinel kimegy a képből, becsúszik a kompakt sáv (nulla ugrálás!)
     const stickyObserver = new IntersectionObserver(
       (entries) => {
         const isTopVisible = entries[0].isIntersecting;
@@ -2073,12 +2485,14 @@
     document.querySelectorAll(".main-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".main-tab-btn").forEach((b) => {
-          b.className = "main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]";
+          b.className = "main-tab-btn flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]";
         });
-        btn.className = "main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]";
+        btn.className = "main-tab-btn flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]";
 
-        document.getElementById("recipesTab").classList.toggle("hidden", btn.dataset.tab !== "recipesTab");
-        document.getElementById("calcTab").classList.toggle("hidden", btn.dataset.tab !== "calcTab");
+        const target = btn.dataset.tab;
+        document.getElementById("recipesTab").classList.toggle("hidden", target !== "recipesTab");
+        document.getElementById("aiChefTab").classList.toggle("hidden", target !== "aiChefTab");
+        document.getElementById("calcTab").classList.toggle("hidden", target !== "calcTab");
       });
     });
 
@@ -2211,17 +2625,14 @@
         pBox.classList.add("hidden");
       }
 
-      // Sütő hőfok átváltó
       const tradC = Number(document.getElementById("ovenTraditionalC").value) || 200;
       document.getElementById("ovenFanOut").textContent = `${Math.max(50, tradC - 20)} °C`;
       document.getElementById("ovenFahrOut").textContent = `${Math.round((tradC * 9) / 5 + 32)} °F`;
 
-      // Kerek tepsi
       const d1 = Number(document.getElementById("panRoundFrom").value) || 28;
       const d2 = Number(document.getElementById("panRoundTo").value) || 34;
       document.getElementById("roundPanRatio").textContent = `${((d2 * d2) / (d1 * d1)).toFixed(2)}x`;
 
-      // Szögletes tepsi
       const w1 = Number(document.getElementById("panRectFromW").value) || 25;
       const l1 = Number(document.getElementById("panRectFromL").value) || 30;
       const w2 = Number(document.getElementById("panRectToW").value) || 30;
@@ -2243,6 +2654,7 @@
       }[m]));
     }
 
+    updateAiKeyUi();
     recalcDough();
     window.__appReady = true;
   </script>
