@@ -348,7 +348,7 @@
             💾
           </button>
 
-          <button type="button" id="openProfileModalBtn" title="Felhasználónevek és családtagok szerkesztése" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl theme-card border hover:border-amberbrand-500/50 transition cursor-pointer min-h-[40px]">
+          <button type="button" id="openProfileModalBtn" title="Saját felhasználónév és családtagok" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl theme-card border hover:border-amberbrand-500/50 transition cursor-pointer min-h-[40px]">
             <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse shrink-0"></span>
             <span id="currentUserLabel" class="theme-text-main font-semibold max-w-[95px] sm:max-w-none truncate">Család</span>
             <span class="text-[10px] theme-text-muted">✎</span>
@@ -465,7 +465,7 @@
                 <h3 class="font-serif text-xl font-bold theme-text-main mt-0.5">Családtagok</h3>
               </div>
               <button type="button" id="openProfileFromShopBtn" class="px-2.5 py-1.5 rounded-xl theme-elevated border text-[11px] font-semibold theme-text-sub hover:theme-text-main transition cursor-pointer">
-                ✎ Nevek
+                ✎ Saját név
               </button>
             </div>
 
@@ -1182,11 +1182,11 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         <div id="ownEmailHint" class="font-mono text-[11px] theme-text-muted"></div>
       </div>
 
-      <!-- Többi családtag listája és átnevezése -->
+      <!-- Többi családtag listája (csak olvasható) -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold theme-text-sub">👨‍👩‍👧‍👦 Regisztrált családtagok</span>
-          <span class="text-[11px] theme-text-muted">Nevek szerkeszthetők</span>
+          <span class="text-[11px] theme-text-muted">Mindenki a saját nevét szerkeszti</span>
         </div>
         <p class="text-[11px] theme-text-muted leading-relaxed">
           Minden családtag, aki belép a KonyhaLabba, automatikusan megjelenik itt és kiválasztható a bevásárlólista megosztásánál.
@@ -1301,7 +1301,7 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
     let timerInterval = null;
 
     // Felhasználói profilok & Bevásárlólista állapot
-    let userDirectory = []; // [{ uid, email, username }]
+    let userDirectory = [];
     let currentUserProfile = { uid: "local", email: "en@konyhalab.hu", username: "Család" };
     let ownShopList = { id: "local", ownerUid: "local", ownerEmail: "en@konyhalab.hu", ownerName: "Saját", sharedWith: [], items: [] };
     let sharedShopLists = [];
@@ -1490,7 +1490,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       const defaultName = emailLower.split("@")[0] || "Felhasználó";
       activeShopListId = uid;
 
-      // Ellenőrizzük, van-e már mentett felhasználóneve; ha nincs, alapértelmezett névvel létrehozzuk
       try {
         const userRef = doc(db, "users", uid);
         const existingSnap = await getDoc(userRef);
@@ -1509,7 +1508,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       }
       updateHeaderUserLabel();
 
-      // Összes családtag figyelése (users kollekció)
       if (unsubUsers) unsubUsers();
       unsubUsers = onSnapshot(
         collection(db, "users"),
@@ -1537,7 +1535,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         (err) => console.warn("Családtagok lekérdezése:", err.message)
       );
 
-      // Saját bevásárlólista figyelése
       if (unsubOwnShop) unsubOwnShop();
       unsubOwnShop = onSnapshot(
         doc(db, "shoppingLists", uid),
@@ -1559,7 +1556,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         (err) => console.warn("Saját bevásárlólista hiba:", err.message)
       );
 
-      // Velem megosztott listák figyelése
       if (unsubSharedShop) unsubSharedShop();
       const sharedQ = query(
         collection(db, "shoppingLists"),
@@ -1577,7 +1573,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       );
     }
 
-    // Profil / Felhasználónevek modal kezelése
     const profileModal = document.getElementById("profileModal");
 
     function openProfileModal() {
@@ -1612,36 +1607,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         .join("");
     }
 
-      wrap.querySelectorAll(".rename-member-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const targetUid = btn.dataset.renameUid;
-          const currName = btn.dataset.renameCurr;
-          const nextName = prompt("Add meg a családtag új felhasználónevét:", currName);
-          if (!nextName || !nextName.trim() || nextName.trim() === currName) return;
-          const cleanName = nextName.trim().slice(0, 30);
-
-          if (isPreviewMode) {
-            const idx = userDirectory.findIndex((u) => u.uid === targetUid);
-            if (idx !== -1) userDirectory[idx].username = cleanName;
-            renderProfileModalList();
-            renderShoppingUI();
-            showToast(`Név frissítve: ${cleanName}`);
-            return;
-          }
-
-          try {
-            await setDoc(doc(db, "users", targetUid), {
-              username: cleanName,
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-            showToast(`✅ Családtag neve frissítve: ${cleanName}`);
-          } catch (err) {
-            showToast("Mentési hiba: " + err.message, true);
-          }
-        });
-      });
-    }
-
     document.getElementById("openProfileModalBtn").addEventListener("click", openProfileModal);
     document.getElementById("openProfileFromShopBtn").addEventListener("click", openProfileModal);
     document.getElementById("closeProfileModal").addEventListener("click", () => profileModal.classList.add("hidden"));
@@ -1671,7 +1636,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
           updatedAt: serverTimestamp()
         }, { merge: true });
 
-        // Frissítjük a saját bevásárlólista tulajdonos nevét is
         await setDoc(doc(db, "shoppingLists", currentUserProfile.uid), {
           ownerUid: currentUserProfile.uid,
           ownerEmail: currentUserProfile.email,
