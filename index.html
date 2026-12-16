@@ -2680,9 +2680,9 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     ].forEach((id) => document.getElementById(id).addEventListener("input", recalcDough));
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[m]));
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML.replace(/"/g, "&" + "quot;").replace(/'/g, "&" + "#39;");
     }
 
     updateAiKeyUi();
