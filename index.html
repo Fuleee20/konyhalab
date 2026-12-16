@@ -95,6 +95,21 @@
       100% { transform: translateX(320%); }
     }
 
+    @keyframes timerScreenFlash {
+      0%, 100% {
+        background-color: rgba(245, 158, 11, 0.10);
+        box-shadow: inset 0 0 0 6px rgba(245, 158, 11, 0.45);
+      }
+      50% {
+        background-color: rgba(239, 68, 68, 0.36);
+        box-shadow: inset 0 0 0 14px rgba(245, 158, 11, 0.95);
+      }
+    }
+
+    .timer-flash-active {
+      animation: timerScreenFlash 0.65s ease-in-out infinite;
+    }
+
     .theme-card {
       background-color: var(--bg-card);
       border-color: var(--border-subtle);
@@ -202,7 +217,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
-      #splashScreen, #offlineBanner, #authScreen, #appShell, #formModal, #profileModal, #toastBox, .no-print { display: none !important; }
+      #splashScreen, #offlineBanner, #authScreen, #appShell, #formModal, #profileModal, #toastBox, #timerFlashOverlay, .no-print { display: none !important; }
       #viewModal {
         position: static !important;
         display: block !important;
@@ -248,6 +263,20 @@
   <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-2xl theme-card border shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3 max-w-[90vw]">
     <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emeraldbrand-500 shrink-0"></span>
     <span id="toastText" class="text-xs sm:text-sm font-medium theme-text-main">Művelet sikeres!</span>
+  </div>
+
+  <!-- VIZUÁLIS IDŐZÍTŐ VILLOGÓ RIASZTÁS -->
+  <div id="timerFlashOverlay" role="alert" class="hidden fixed inset-0 z-[80] flex items-start justify-center pt-6 px-4 cursor-pointer select-none">
+    <div class="px-5 py-3.5 rounded-2xl bg-slate-950/95 border-2 border-amber-400 text-white shadow-2xl flex items-center gap-3 max-w-md w-full justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-2xl animate-bounce shrink-0">⏰</span>
+        <div class="min-w-0">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-amber-400 font-bold">IDŐZÍTŐ LEJÁRT</div>
+          <div id="timerFlashText" class="font-serif text-base font-bold truncate">Kész!</div>
+        </div>
+      </div>
+      <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold shrink-0">Koppints</span>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -982,7 +1011,7 @@
                 <input type="number" id="customTimerMin" value="10" min="1" max="300" aria-label="Perc" class="w-14 px-2 py-1.5 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center focus:outline-none focus:border-amberbrand-500 min-h-[34px]" />
                 <span class="text-xs theme-text-muted">perc</span>
                 <button type="button" id="addCustomTimerBtn" class="px-3 py-1.5 rounded-lg bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-xs cursor-pointer transition min-h-[34px]">+ Indít</button>
-                <button type="button" id="testTimerSoundBtn" title="Csengőhang kipróbálása" class="px-2.5 py-1.5 rounded-lg theme-card border text-xs font-semibold theme-text-sub hover:border-amberbrand-500/50 cursor-pointer transition min-h-[34px]">🔔 Teszt</button>
+                <button type="button" id="testTimerSoundBtn" title="Hang és villogás kipróbálása" class="px-2.5 py-1.5 rounded-lg theme-card border text-xs font-semibold theme-text-sub hover:border-amberbrand-500/50 cursor-pointer transition min-h-[34px]">🔔 Teszt</button>
                 <button type="button" id="stopAlarmBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500 text-white font-bold text-xs cursor-pointer animate-pulse min-h-[34px]">🔕 Némít</button>
               </div>
             </div>
@@ -2359,64 +2388,125 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     });
 
     // -------------------------------------------------------------------------
-    // KONYHAI IDŐZÍTŐK
+    // KONYHAI IDŐZÍTŐK (MÉDIA CSATORNÁS WAV + 6 MP VILLOGÓ RIASZTÁS)
     // -------------------------------------------------------------------------
-    let sharedAudioCtx = null;
     let alarmRepeatInterval = null;
+    let flashAutoHideTimeout = null;
+    let flashArmTimeout = null;
+    const alarmAudio = new Audio();
+    alarmAudio.preload = "auto";
+
+    function buildWavBlobUrl(withChime) {
+      const sampleRate = 22050;
+      const duration = withChime ? 0.72 : 0.05;
+      const numSamples = Math.floor(sampleRate * duration);
+      const dataSize = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      if (withChime) {
+        const notes = [880, 1174.66, 1760];
+        const noteLen = Math.floor(numSamples / notes.length);
+        for (let i = 0; i < numSamples; i++) {
+          const noteIdx = Math.min(notes.length - 1, Math.floor(i / noteLen));
+          const localPos = (i % noteLen) / noteLen;
+          const env = Math.min(1, localPos * 18) * Math.max(0, 1 - localPos * 0.85);
+          const sample = Math.sin(2 * Math.PI * notes[noteIdx] * (i / sampleRate)) * env * 0.9;
+          view.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, sample * 32767)), true);
+        }
+      }
+
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    const silentWavUrl = buildWavBlobUrl(false);
+    const chimeWavUrl = buildWavBlobUrl(true);
 
     function unlockAudio() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!sharedAudioCtx) {
-          sharedAudioCtx = new AudioCtx();
+        alarmAudio.src = silentWavUrl;
+        alarmAudio.volume = 1;
+        const p = alarmAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+          }).catch(() => {});
         }
-        if (sharedAudioCtx.state === "suspended") {
-          sharedAudioCtx.resume().catch(() => {});
-        }
-        const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
-        const source = sharedAudioCtx.createBufferSource();
-        source.buffer = buffer;
-        source.connect(sharedAudioCtx.destination);
-        source.start(0);
-        return sharedAudioCtx;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) {}
     }
 
     function playSingleChime() {
       try {
-        const ctx = unlockAudio();
-        if (!ctx) return;
-
-        const scheduleNotes = () => {
-          const notes = [880, 1174.66, 1318.5, 1760];
-          notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
-            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-            gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + i * 0.16 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.25);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + i * 0.16);
-            osc.stop(ctx.currentTime + i * 0.16 + 0.26);
-          });
-        };
-
-        if (ctx.state === "suspended") {
-          ctx.resume().then(scheduleNotes).catch(() => {});
-        } else {
-          scheduleNotes();
-        }
-
+        alarmAudio.pause();
+        alarmAudio.src = chimeWavUrl;
+        alarmAudio.currentTime = 0;
+        alarmAudio.volume = 1;
+        alarmAudio.play().catch(() => {});
         if ("vibrate" in navigator) {
-          navigator.vibrate([250, 120, 250, 120, 400]);
+          navigator.vibrate([300, 120, 300, 120, 450]);
         }
       } catch (_) {}
+    }
+
+    function onUserDismissFlash() {
+      stopVisualFlash();
+    }
+
+    function stopVisualFlash() {
+      clearTimeout(flashAutoHideTimeout);
+      clearTimeout(flashArmTimeout);
+      flashAutoHideTimeout = null;
+      flashArmTimeout = null;
+
+      window.removeEventListener("pointerdown", onUserDismissFlash, true);
+      window.removeEventListener("touchstart", onUserDismissFlash, true);
+      window.removeEventListener("keydown", onUserDismissFlash, true);
+
+      const overlay = document.getElementById("timerFlashOverlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("timer-flash-active");
+      }
+    }
+
+    function triggerVisualFlash(labelText = "Időzítő lejárt!") {
+      stopVisualFlash();
+      const overlay = document.getElementById("timerFlashOverlay");
+      const txtEl = document.getElementById("timerFlashText");
+      if (!overlay) return;
+
+      if (txtEl) txtEl.textContent = labelText;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("timer-flash-active");
+
+      flashArmTimeout = setTimeout(() => {
+        window.addEventListener("pointerdown", onUserDismissFlash, { capture: true, once: true });
+        window.addEventListener("touchstart", onUserDismissFlash, { capture: true, once: true });
+        window.addEventListener("keydown", onUserDismissFlash, { capture: true, once: true });
+      }, 120);
+
+      flashAutoHideTimeout = setTimeout(() => {
+        stopVisualFlash();
+      }, 6000);
     }
 
     function stopAlarmSound() {
@@ -2424,13 +2514,19 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         clearInterval(alarmRepeatInterval);
         alarmRepeatInterval = null;
       }
+      try {
+        alarmAudio.pause();
+        alarmAudio.currentTime = 0;
+      } catch (_) {}
+      stopVisualFlash();
       const stopBtn = document.getElementById("stopAlarmBtn");
       if (stopBtn) stopBtn.classList.add("hidden");
     }
 
-    function playTimerBeep() {
+    function playTimerBeep(labelText = "Időzítő") {
       stopAlarmSound();
       playSingleChime();
+      triggerVisualFlash(labelText);
       const stopBtn = document.getElementById("stopAlarmBtn");
       if (stopBtn) stopBtn.classList.remove("hidden");
 
@@ -2438,11 +2534,16 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       alarmRepeatInterval = setInterval(() => {
         repeats++;
         if (repeats >= 5) {
-          stopAlarmSound();
+          if (alarmRepeatInterval) {
+            clearInterval(alarmRepeatInterval);
+            alarmRepeatInterval = null;
+          }
+          const btn = document.getElementById("stopAlarmBtn");
+          if (btn) btn.classList.add("hidden");
           return;
         }
         playSingleChime();
-      }, 1400);
+      }, 1300);
     }
 
     function ensureTimerTicking() {
@@ -2463,7 +2564,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
               t.running = false;
               t.done = true;
               changed = true;
-              playTimerBeep();
+              playTimerBeep(t.label);
               showToast(`⏰ Lejárt az időzítő: ${t.label}!`, true);
             }
           }
@@ -2605,9 +2706,9 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     });
 
     document.getElementById("testTimerSoundBtn").addEventListener("click", () => {
-      unlockAudio();
       playSingleChime();
-      showToast("🔔 Hang tesztelve!");
+      triggerVisualFlash("Teszt riasztás");
+      showToast("🔔 Hang és villogás tesztelve!");
     });
 
     document.getElementById("stopAlarmBtn").addEventListener("click", () => {
