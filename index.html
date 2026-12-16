@@ -202,7 +202,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
-      #splashScreen, #offlineBanner, #authScreen, #appShell, #formModal, #toastBox, .no-print { display: none !important; }
+      #splashScreen, #offlineBanner, #authScreen, #appShell, #formModal, #profileModal, #toastBox, .no-print { display: none !important; }
       #viewModal {
         position: static !important;
         display: block !important;
@@ -348,10 +348,11 @@
             💾
           </button>
 
-          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl theme-card border min-h-[40px]">
-            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse"></span>
-            <span id="currentUserLabel" class="font-mono theme-text-sub font-semibold max-w-[85px] sm:max-w-none truncate">család</span>
-          </div>
+          <button type="button" id="openProfileModalBtn" title="Felhasználónevek és családtagok szerkesztése" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl theme-card border hover:border-amberbrand-500/50 transition cursor-pointer min-h-[40px]">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse shrink-0"></span>
+            <span id="currentUserLabel" class="theme-text-main font-semibold max-w-[95px] sm:max-w-none truncate">Család</span>
+            <span class="text-[10px] theme-text-muted">✎</span>
+          </button>
 
           <button type="button" id="logoutBtn" class="px-3 py-2 rounded-xl theme-elevated hover:bg-red-500/15 border hover:border-red-500/40 theme-text-sub hover:text-red-600 dark:hover:text-red-300 font-semibold transition cursor-pointer min-h-[40px]">
             Kilépés
@@ -427,11 +428,9 @@
       <!-- TAB 2: PRIVÁT & MEGOSZTHATÓ BEVÁSÁRLÓLISTA                        -->
       <!-- ================================================================= -->
       <section id="shoppingTab" class="hidden fade-in space-y-5">
-        <!-- Lista választó (Saját + Velem megosztottak) -->
         <div id="shopListSelector" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Bal / Fő oszlop: Aktív bevásárlólista -->
           <div class="lg:col-span-8 rounded-3xl theme-card border p-5 sm:p-7 space-y-5">
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 dark:border-white/10 pb-4">
               <div>
@@ -448,7 +447,6 @@
               </div>
             </div>
 
-            <!-- Új tétel hozzáadása -->
             <form id="addShopItemForm" class="flex gap-2" onsubmit="return false;">
               <input type="text" id="newShopItemInput" placeholder="Mit kell venni? (pl. 2 l tej, 500 g csirkemell...)" class="flex-1 px-4 py-3 rounded-2xl theme-elevated border text-sm theme-text-main placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               <button type="submit" class="px-5 py-3 rounded-2xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-sm shadow-md transition cursor-pointer min-h-[46px] shrink-0">
@@ -456,38 +454,27 @@
               </button>
             </form>
 
-            <!-- Tételek listája -->
             <div id="shopItemsContainer" class="space-y-2"></div>
           </div>
 
-          <!-- Jobb oszlop: Megosztás kezelése (csak a saját listádnál) -->
+          <!-- Megosztás kizárólag a regisztrált családtagokkal -->
           <div id="shopSharePanel" class="lg:col-span-4 rounded-3xl theme-card border p-5 sm:p-6 space-y-4">
-            <div>
-              <span class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">👥 MEGOSZTÁS</span>
-              <h3 class="font-serif text-xl font-bold theme-text-main mt-0.5">Ki láthatja a listámat?</h3>
-              <p class="text-xs theme-text-muted mt-1 leading-relaxed">
-                Alapból csak te látod. Ha hozzáadsz valakit, ő is látja és élőben pipálhatja a tételeket a boltban.
-              </p>
-            </div>
-
-            <!-- Regisztrált családtagok egykattintásos megosztáshoz -->
-            <div class="space-y-2">
-              <div class="text-xs font-semibold theme-text-sub">Családtagok (kattints a megosztáshoz):</div>
-              <div id="knownUsersList" class="space-y-1.5"></div>
-            </div>
-
-            <!-- Kézi e-mail megadás -->
-            <div class="pt-3 border-t border-stone-200 dark:border-white/10 space-y-2">
-              <label for="shareEmailInput" class="block text-xs font-semibold theme-text-sub">Vagy add meg az e-mail címét:</label>
-              <div class="flex gap-2">
-                <input type="email" id="shareEmailInput" placeholder="pl. apa@gmail.com" class="flex-1 px-3 py-2.5 rounded-xl theme-elevated border text-xs theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[40px]" />
-                <button type="button" id="addShareEmailBtn" class="px-3.5 py-2.5 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs font-bold cursor-pointer transition min-h-[40px]">
-                  + Ad
-                </button>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">👥 MEGOSZTÁS</span>
+                <h3 class="font-serif text-xl font-bold theme-text-main mt-0.5">Családtagok</h3>
               </div>
+              <button type="button" id="openProfileFromShopBtn" class="px-2.5 py-1.5 rounded-xl theme-elevated border text-[11px] font-semibold theme-text-sub hover:theme-text-main transition cursor-pointer">
+                ✎ Nevek
+              </button>
             </div>
 
-            <!-- Jelenleg megosztva velük -->
+            <p class="text-xs theme-text-muted leading-relaxed">
+              Alapból csak te látod a listádat. Csak a KonyhaLabba belépett családtagok jelennek meg itt — kattints arra, akivel megosztod:
+            </p>
+
+            <div id="knownUsersList" class="space-y-2"></div>
+
             <div class="pt-3 border-t border-stone-200 dark:border-white/10 space-y-2">
               <div class="text-xs font-semibold theme-text-sub">Jelenleg hozzáfér:</div>
               <div id="sharedWithChips" class="flex flex-wrap gap-1.5"></div>
@@ -497,7 +484,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: AI SÉF (MIT FŐZZEK MA? — GEMINI API + FIRESTORE KULCS)     -->
+      <!-- TAB 3: AI SÉF                                                     -->
       <!-- ================================================================= -->
       <section id="aiChefTab" class="hidden fade-in space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -654,7 +641,6 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
           <div class="lg:col-span-7 space-y-6">
-            <!-- Pék-százalékos tésztakalkulátor -->
             <div class="rounded-3xl theme-card border p-5 sm:p-7 space-y-5">
               <div>
                 <span class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-semibold">BAKER'S PERCENTAGE ENGINE</span>
@@ -1171,6 +1157,45 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CSALÁDI PROFILOK & FELHASZNÁLÓNEVEK                          -->
+  <!-- ===================================================================== -->
+  <div id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl theme-card border shadow-2xl p-5 sm:p-7 max-h-[90dvh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between pb-3.5 border-b border-stone-200 dark:border-white/10">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-amberbrand-400 font-semibold">CSALÁDI PROFILOK</span>
+          <h2 id="profileModalTitle" class="font-serif text-2xl font-bold theme-text-main">Felhasználónevek</h2>
+        </div>
+        <button type="button" id="closeProfileModal" aria-label="Bezárás" class="w-10 h-10 rounded-xl theme-elevated border theme-text-main font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Saját felhasználónév beállítása -->
+      <div class="p-4 rounded-2xl theme-elevated border border-amberbrand-500/35 space-y-2.5">
+        <label for="ownUsernameInput" class="block text-xs font-bold theme-text-main">👤 Saját felhasználónevem / becenevem</label>
+        <div class="flex gap-2">
+          <input type="text" id="ownUsernameInput" maxlength="30" placeholder="pl. Bálint" class="flex-1 px-3.5 py-2.5 rounded-xl theme-card border text-sm font-semibold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[42px]" />
+          <button type="button" id="saveOwnUsernameBtn" class="px-4 py-2.5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs font-bold cursor-pointer transition min-h-[42px]">
+            Mentés
+          </button>
+        </div>
+        <div id="ownEmailHint" class="font-mono text-[11px] theme-text-muted"></div>
+      </div>
+
+      <!-- Többi családtag listája és átnevezése -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold theme-text-sub">👨‍👩‍👧‍👦 Regisztrált családtagok</span>
+          <span class="text-[11px] theme-text-muted">Nevek szerkeszthetők</span>
+        </div>
+        <p class="text-[11px] theme-text-muted leading-relaxed">
+          Minden családtag, aki belép a KonyhaLabba, automatikusan megjelenik itt és kiválasztható a bevásárlólista megosztásánál.
+        </p>
+        <div id="profileFamilyList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hibajelző -->
   <script>
     window.addEventListener("error", function (e) {
@@ -1275,11 +1300,12 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
     let timers = [];
     let timerInterval = null;
 
-    // Bevásárlólista állapot
+    // Felhasználói profilok & Bevásárlólista állapot
+    let userDirectory = []; // [{ uid, email, username }]
+    let currentUserProfile = { uid: "local", email: "en@konyhalab.hu", username: "Család" };
     let ownShopList = { id: "local", ownerUid: "local", ownerEmail: "en@konyhalab.hu", ownerName: "Saját", sharedWith: [], items: [] };
     let sharedShopLists = [];
     let activeShopListId = null;
-    let knownUsers = [];
     let unsubOwnShop = null;
     let unsubSharedShop = null;
     let unsubUsers = null;
@@ -1307,6 +1333,22 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       }, 3000);
     }
 
+    function getDisplayNameByEmail(email, fallbackName = "") {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return fallbackName || "Család";
+      const found = userDirectory.find((u) => (u.email || "").toLowerCase() === clean);
+      if (found && found.username && found.username.trim()) return found.username.trim();
+      if (fallbackName && fallbackName.trim()) return fallbackName.trim();
+      return clean.split("@")[0];
+    }
+
+    function updateHeaderUserLabel() {
+      const label = document.getElementById("currentUserLabel");
+      if (label) {
+        label.textContent = currentUserProfile.username || currentUserProfile.email.split("@")[0] || "Család";
+      }
+    }
+
     document.getElementById("togglePassBtn").addEventListener("click", () => {
       const passInput = document.getElementById("loginPass");
       passInput.type = passInput.type === "password" ? "text" : "password";
@@ -1317,7 +1359,9 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       isPreviewMode = true;
       authScreen.classList.add("hidden");
       appShell.classList.remove("hidden");
-      document.getElementById("currentUserLabel").textContent = "előnézet (helyi)";
+      currentUserProfile = { uid: "local", email: "balint@konyhalab.hu", username: "Bálint" };
+      userDirectory = [currentUserProfile];
+      updateHeaderUserLabel();
       document.getElementById("syncStatusDot").className = "w-2 h-2 rounded-full bg-amberbrand-500";
       activeShopListId = "local";
       updateAiKeyUi();
@@ -1395,12 +1439,17 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
           isPreviewMode = false;
           authScreen.classList.add("hidden");
           appShell.classList.remove("hidden");
-          const uname = (user.email || "család").split("@")[0];
-          document.getElementById("currentUserLabel").textContent = uname;
+          const emailLower = (user.email || "").toLowerCase();
+          currentUserProfile = {
+            uid: user.uid,
+            email: emailLower,
+            username: emailLower.split("@")[0] || "Család"
+          };
+          updateHeaderUserLabel();
           document.getElementById("syncStatusDot").className = "w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse";
           subscribeToRecipes();
           loadAiKeyFromFirestore();
-          initShoppingForUser(user);
+          initUsersAndShopping(user);
         } else if (!isPreviewMode) {
           cleanupSubscriptions();
           recipes = [];
@@ -1433,23 +1482,62 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
     }
 
     // =========================================================================
-    // PRIVÁT & MEGOSZTHATÓ BEVÁSÁRLÓLISTA (FIRESTORE)
+    // CSALÁDI PROFILOK, FELHASZNÁLÓNEVEK & PRIVÁT BEVÁSÁRLÓLISTA
     // =========================================================================
-    function initShoppingForUser(user) {
+    async function initUsersAndShopping(user) {
       const uid = user.uid;
       const emailLower = (user.email || "").toLowerCase();
-      const displayName = emailLower.split("@")[0] || "Felhasználó";
+      const defaultName = emailLower.split("@")[0] || "Felhasználó";
       activeShopListId = uid;
 
-      // Saját profil rögzítése a megosztási listához
-      setDoc(doc(db, "users", uid), {
-        uid,
-        email: emailLower,
-        name: displayName,
-        lastSeen: serverTimestamp()
-      }, { merge: true }).catch(() => {});
+      // Ellenőrizzük, van-e már mentett felhasználóneve; ha nincs, alapértelmezett névvel létrehozzuk
+      try {
+        const userRef = doc(db, "users", uid);
+        const existingSnap = await getDoc(userRef);
+        if (existingSnap.exists() && existingSnap.data().username) {
+          currentUserProfile.username = existingSnap.data().username;
+        } else {
+          await setDoc(userRef, {
+            uid,
+            email: emailLower,
+            username: defaultName,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Profil betöltési hiba:", err.message);
+      }
+      updateHeaderUserLabel();
 
-      // Saját lista figyelése (ha még nincs, alapértelmezett üres objektum)
+      // Összes családtag figyelése (users kollekció)
+      if (unsubUsers) unsubUsers();
+      unsubUsers = onSnapshot(
+        collection(db, "users"),
+        (snap) => {
+          userDirectory = snap.docs.map((d) => {
+            const data = d.data();
+            const em = (data.email || "").toLowerCase();
+            return {
+              uid: d.id,
+              email: em,
+              username: (data.username || data.name || em.split("@")[0] || "Tag").trim()
+            };
+          });
+
+          const me = userDirectory.find((u) => u.uid === uid);
+          if (me && me.username) {
+            currentUserProfile.username = me.username;
+            updateHeaderUserLabel();
+          }
+
+          renderShoppingUI();
+          renderProfileModalList();
+          renderRecipes();
+        },
+        (err) => console.warn("Családtagok lekérdezése:", err.message)
+      );
+
+      // Saját bevásárlólista figyelése
       if (unsubOwnShop) unsubOwnShop();
       unsubOwnShop = onSnapshot(
         doc(db, "shoppingLists", uid),
@@ -1461,7 +1549,7 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
               id: uid,
               ownerUid: uid,
               ownerEmail: emailLower,
-              ownerName: displayName,
+              ownerName: currentUserProfile.username,
               sharedWith: [],
               items: []
             };
@@ -1487,20 +1575,115 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         },
         (err) => console.warn("Megosztott listák hiba:", err.message)
       );
-
-      // Családtagok (users kollekció) figyelése
-      if (unsubUsers) unsubUsers();
-      unsubUsers = onSnapshot(
-        collection(db, "users"),
-        (snap) => {
-          knownUsers = snap.docs
-            .map((d) => d.data())
-            .filter((u) => u.email && u.email !== emailLower);
-          renderShoppingUI();
-        },
-        () => {}
-      );
     }
+
+    // Profil / Felhasználónevek modal kezelése
+    const profileModal = document.getElementById("profileModal");
+
+    function openProfileModal() {
+      document.getElementById("ownUsernameInput").value = currentUserProfile.username || "";
+      document.getElementById("ownEmailHint").textContent = `Fiók: ${currentUserProfile.email}`;
+      renderProfileModalList();
+      profileModal.classList.remove("hidden");
+    }
+
+    function renderProfileModalList() {
+      const wrap = document.getElementById("profileFamilyList");
+      if (!wrap) return;
+      const others = userDirectory.filter((u) => u.uid !== currentUserProfile.uid);
+
+      if (others.length === 0) {
+        wrap.innerHTML = `<div class="p-4 rounded-2xl theme-elevated border text-xs theme-text-muted text-center">Még csak te vagy belépve. Amint a többi családtag is belép a saját fiókjával, itt megjelennek!</div>`;
+        return;
+      }
+
+      wrap.innerHTML = others
+        .map(
+          (u) => `
+          <div class="p-3 rounded-2xl theme-elevated border flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold theme-text-main truncate">👤 ${escapeHtml(u.username)}</div>
+              <div class="font-mono text-[11px] theme-text-muted truncate">${escapeHtml(u.email)}</div>
+            </div>
+            <button type="button" data-rename-uid="${escapeHtml(u.uid)}" data-rename-curr="${escapeHtml(u.username)}" class="rename-member-btn px-3 py-1.5 rounded-xl theme-card border text-xs font-semibold theme-text-sub hover:theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer shrink-0">
+              ✏️ Átnevezés
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      wrap.querySelectorAll(".rename-member-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetUid = btn.dataset.renameUid;
+          const currName = btn.dataset.renameCurr;
+          const nextName = prompt("Add meg a családtag új felhasználónevét:", currName);
+          if (!nextName || !nextName.trim() || nextName.trim() === currName) return;
+          const cleanName = nextName.trim().slice(0, 30);
+
+          if (isPreviewMode) {
+            const idx = userDirectory.findIndex((u) => u.uid === targetUid);
+            if (idx !== -1) userDirectory[idx].username = cleanName;
+            renderProfileModalList();
+            renderShoppingUI();
+            showToast(`Név frissítve: ${cleanName}`);
+            return;
+          }
+
+          try {
+            await setDoc(doc(db, "users", targetUid), {
+              username: cleanName,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+            showToast(`✅ Családtag neve frissítve: ${cleanName}`);
+          } catch (err) {
+            showToast("Mentési hiba: " + err.message, true);
+          }
+        });
+      });
+    }
+
+    document.getElementById("openProfileModalBtn").addEventListener("click", openProfileModal);
+    document.getElementById("openProfileFromShopBtn").addEventListener("click", openProfileModal);
+    document.getElementById("closeProfileModal").addEventListener("click", () => profileModal.classList.add("hidden"));
+    profileModal.addEventListener("click", (e) => { if (e.target === profileModal) profileModal.classList.add("hidden"); });
+
+    document.getElementById("saveOwnUsernameBtn").addEventListener("click", async () => {
+      const val = document.getElementById("ownUsernameInput").value.trim().slice(0, 30);
+      if (!val) {
+        showToast("Adj meg egy felhasználónevet!", true);
+        return;
+      }
+      currentUserProfile.username = val;
+      updateHeaderUserLabel();
+
+      if (isPreviewMode) {
+        ownShopList.ownerName = val;
+        renderShoppingUI();
+        showToast(`✅ Felhasználónév mentve: ${val}`);
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "users", currentUserProfile.uid), {
+          uid: currentUserProfile.uid,
+          email: currentUserProfile.email,
+          username: val,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        // Frissítjük a saját bevásárlólista tulajdonos nevét is
+        await setDoc(doc(db, "shoppingLists", currentUserProfile.uid), {
+          ownerUid: currentUserProfile.uid,
+          ownerEmail: currentUserProfile.email,
+          ownerName: val
+        }, { merge: true });
+
+        showToast(`✅ Felhasználónév mentve: ${val}`);
+      } catch (err) {
+        showToast("Mentési hiba: " + err.message, true);
+      }
+    });
 
     function getActiveShopList() {
       if (!activeShopListId || activeShopListId === ownShopList.id) return ownShopList;
@@ -1517,7 +1700,7 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         await setDoc(doc(db, "shoppingLists", listObj.id), {
           ownerUid: listObj.ownerUid,
           ownerEmail: listObj.ownerEmail,
-          ownerName: listObj.ownerName,
+          ownerName: listObj.ownerName || currentUserProfile.username,
           sharedWith: Array.isArray(listObj.sharedWith) ? listObj.sharedWith : [],
           items: Array.isArray(listObj.items) ? listObj.items : [],
           updatedAt: serverTimestamp()
@@ -1533,7 +1716,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       const items = Array.isArray(activeList.items) ? activeList.items : [];
       const undoneCount = items.filter((i) => !i.done).length;
 
-      // Nav badge (saját lista hátralévő tételei)
       const ownUndone = (ownShopList.items || []).filter((i) => !i.done).length;
       const navBadge = document.getElementById("navShopBadge");
       if (ownUndone > 0) {
@@ -1543,11 +1725,13 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         navBadge.classList.add("hidden");
       }
 
-      // Lista választó gombok
       const selector = document.getElementById("shopListSelector");
       const allLists = [
         { ...ownShopList, _label: "🛒 Saját listám", _isOwn: true },
-        ...sharedShopLists.map((l) => ({ ...l, _label: `🤝 ${l.ownerName || l.ownerEmail} listája`, _isOwn: false }))
+        ...sharedShopLists.map((l) => {
+          const ownerDisplay = getDisplayNameByEmail(l.ownerEmail, l.ownerName);
+          return { ...l, _label: `🤝 ${ownerDisplay} listája`, _isOwn: false };
+        })
       ];
 
       selector.innerHTML = allLists
@@ -1574,15 +1758,14 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         });
       });
 
-      // Fejléc szövegek
+      const activeOwnerDisplay = getDisplayNameByEmail(activeList.ownerEmail, activeList.ownerName);
       document.getElementById("shopOwnerBadge").textContent = isOwn
         ? (ownShopList.sharedWith?.length ? `MEGOSZTVA (${ownShopList.sharedWith.length} FŐVEL)` : "PRIVÁT LISTA (CSAK TE LÁTOD)")
-        : `MEGOSZTOTT LISTA • TULAJDONOS: ${(activeList.ownerName || activeList.ownerEmail).toUpperCase()}`;
+        : `MEGOSZTOTT LISTA • TULAJDONOS: ${activeOwnerDisplay.toUpperCase()}`;
       document.getElementById("shopListTitle").textContent = isOwn
         ? `Saját bevásárlólistám (${undoneCount} hátra)`
-        : `${activeList.ownerName || activeList.ownerEmail} listája (${undoneCount} hátra)`;
+        : `${activeOwnerDisplay} listája (${undoneCount} hátra)`;
 
-      // Tételek kirajzolása (nem kipipáltak felül, kipipáltak alul)
       const container = document.getElementById("shopItemsContainer");
       if (items.length === 0) {
         container.innerHTML = `
@@ -1630,84 +1813,77 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
         });
       }
 
-      // Megosztási panel csak a saját listánál látszik
       const sharePanel = document.getElementById("shopSharePanel");
       sharePanel.classList.toggle("hidden", !isOwn);
 
       if (isOwn) {
         const sharedArr = Array.isArray(ownShopList.sharedWith) ? ownShopList.sharedWith : [];
+        const familyOthers = userDirectory.filter((u) => u.uid !== currentUserProfile.uid);
 
-        // Ismert családtagok listája
         const usersWrap = document.getElementById("knownUsersList");
-        if (knownUsers.length === 0) {
-          usersWrap.innerHTML = `<p class="text-[11px] theme-text-muted italic">Amint a többi családtag is belép egyszer, itt megjelennek kattinthatóan.</p>`;
+        if (familyOthers.length === 0) {
+          usersWrap.innerHTML = `<div class="p-3.5 rounded-2xl theme-elevated border text-xs theme-text-muted leading-relaxed">Még csak te vagy belépve a rendszerbe. Amint a többi családtag is belép egyszer a saját fiókjával, itt megjelenik a nevük és egy kattintással megoszthatod velük a listádat.</div>`;
         } else {
-          usersWrap.innerHTML = knownUsers
+          usersWrap.innerHTML = familyOthers
             .map((u) => {
               const isShared = sharedArr.includes(u.email);
               return `
-                <button type="button" data-toggle-user="${escapeHtml(u.email)}" class="toggle-share-user-btn w-full px-3 py-2 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition cursor-pointer ${
+                <button type="button" data-toggle-user="${escapeHtml(u.email)}" class="toggle-share-user-btn w-full px-3.5 py-2.5 rounded-2xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
                   isShared
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold"
-                    : "theme-elevated theme-text-sub hover:theme-text-main"
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                    : "theme-elevated theme-text-main hover:border-amberbrand-500/50"
                 }">
-                  <span class="truncate">👤 ${escapeHtml(u.name || u.email)} <span class="opacity-60 font-mono text-[10px]">(${escapeHtml(u.email)})</span></span>
-                  <span class="shrink-0 font-bold">${isShared ? "✓ Látja" : "+ Megoszt"}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold truncate">👤 ${escapeHtml(u.username)}</div>
+                    <div class="text-[10px] font-mono opacity-65 truncate">${escapeHtml(u.email)}</div>
+                  </div>
+                  <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-xl ${isShared ? "bg-emerald-500/20" : "theme-card border"}">${isShared ? "✓ Látja" : "+ Megoszt"}</span>
                 </button>
               `;
             })
             .join("");
 
           usersWrap.querySelectorAll(".toggle-share-user-btn").forEach((btn) => {
-            btn.addEventListener("click", () => toggleShareWithEmail(btn.dataset.toggleUser));
+            btn.addEventListener("click", () => toggleShareWithMember(btn.dataset.toggleUser));
           });
         }
 
-        // Megosztva chipek
         const chipsWrap = document.getElementById("sharedWithChips");
         if (sharedArr.length === 0) {
           chipsWrap.innerHTML = `<span class="text-xs theme-text-muted">Senkivel nincs megosztva (privát).</span>`;
         } else {
           chipsWrap.innerHTML = sharedArr
-            .map(
-              (em) => `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amberbrand-500/15 border border-amberbrand-500/35 text-xs theme-text-main">
-                <span>${escapeHtml(em)}</span>
-                <button type="button" data-unshare="${escapeHtml(em)}" class="unshare-btn text-red-500 hover:text-red-400 font-bold cursor-pointer" title="Megosztás visszavonása">✕</button>
-              </span>
-            `
-            )
+            .map((em) => {
+              const memberName = getDisplayNameByEmail(em);
+              return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amberbrand-500/15 border border-amberbrand-500/35 text-xs font-semibold theme-text-main">
+                  <span>👤 ${escapeHtml(memberName)}</span>
+                  <button type="button" data-unshare="${escapeHtml(em)}" class="unshare-btn text-red-500 hover:text-red-400 font-bold cursor-pointer" title="Megosztás visszavonása">✕</button>
+                </span>
+              `;
+            })
             .join("");
 
           chipsWrap.querySelectorAll(".unshare-btn").forEach((btn) => {
-            btn.addEventListener("click", () => toggleShareWithEmail(btn.dataset.unshare));
+            btn.addEventListener("click", () => toggleShareWithMember(btn.dataset.unshare));
           });
         }
       }
     }
 
-    function toggleShareWithEmail(rawEmail) {
-      const email = String(rawEmail || "").trim().toLowerCase();
-      if (!email || !email.includes("@")) {
-        showToast("Adj meg egy érvényes e-mail címet!", true);
-        return;
-      }
-      if (email === ownShopList.ownerEmail) {
-        showToast("A saját e-mail címedet nem kell hozzáadni!", true);
+    function toggleShareWithMember(memberEmail) {
+      const email = String(memberEmail || "").trim().toLowerCase();
+      const member = userDirectory.find((u) => u.email === email && u.uid !== currentUserProfile.uid);
+      if (!member) {
+        showToast("Csak regisztrált családtaggal oszthatod meg a listát!", true);
         return;
       }
       const current = Array.isArray(ownShopList.sharedWith) ? [...ownShopList.sharedWith] : [];
       const exists = current.includes(email);
       const next = exists ? current.filter((e) => e !== email) : [...current, email];
       saveShopList({ ...ownShopList, sharedWith: next });
-      showToast(exists ? `Megosztás visszavonva: ${email}` : `Lista megosztva vele: ${email}`);
+      showToast(exists ? `Megosztás visszavonva: ${member.username}` : `Lista megosztva vele: ${member.username}`);
     }
-
-    document.getElementById("addShareEmailBtn").addEventListener("click", () => {
-      const inp = document.getElementById("shareEmailInput");
-      toggleShareWithEmail(inp.value);
-      inp.value = "";
-    });
 
     document.getElementById("addShopItemForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1739,7 +1915,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       showToast("Bevásárlólista kiürítve.");
     });
 
-    // Recept hozzávalóinak átdobása a bevásárlólistára
     document.getElementById("addRecipeToShopBtn").addEventListener("click", () => {
       if (!currentRecipe) return;
       const rows = Array.from(document.querySelectorAll("#vIngList li"));
@@ -1748,7 +1923,6 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
       rows.forEach((li) => {
         const chk = li.querySelector(".ing-chk");
         const txt = li.querySelector(".ing-txt")?.textContent?.trim();
-        // Csak azokat adjuk hozzá, amik nincsenek kipipálva (még nincsenek otthon)
         if (txt && (!chk || !chk.checked)) {
           toAdd.push({
             id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -2005,9 +2179,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       const cat = validCats.includes(lastAiRecipe.category) ? lastAiRecipe.category : "Főétel";
       const validTags = ["Hétvégi", "Vendégváró", "Karácsony", "Bogrács", "Fitt"];
       const cleanTags = Array.isArray(lastAiRecipe.tags) ? lastAiRecipe.tags.filter((t) => validTags.includes(t)) : [];
-      const authorName = isPreviewMode
-        ? "AI Séf (előnézet)"
-        : `${auth?.currentUser?.email?.split("@")[0] || "Család"} + AI`;
+      const authorName = `${currentUserProfile.username} + AI`;
 
       const payload = {
         title: String(lastAiRecipe.title).trim(),
@@ -2020,7 +2192,8 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         tags: cleanTags,
         ingredients: (lastAiRecipe.ingredients || []).map((s) => String(s).trim()).filter(Boolean),
         steps: (lastAiRecipe.steps || []).map((s) => String(s).trim()).filter(Boolean),
-        author: authorName
+        author: authorName,
+        authorEmail: currentUserProfile.email
       };
 
       if (isPreviewMode) {
@@ -2095,6 +2268,14 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       if (b2) b2.textContent = icon;
     }
 
+    function getRecipeAuthorDisplay(r) {
+      if (r.authorEmail) {
+        const name = getDisplayNameByEmail(r.authorEmail, r.author);
+        return (r.author || "").includes("+ AI") ? `${name} + AI` : name;
+      }
+      return r.author || "Család";
+    }
+
     function getFilteredRecipes() {
       const rawTerm = document.getElementById("searchInput").value.toLowerCase().trim();
       const tokens = rawTerm ? rawTerm.split(/[\s,]+/).filter(Boolean) : [];
@@ -2110,7 +2291,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         const haystack = [
           r.title || "",
           r.desc || "",
-          r.author || "",
+          getRecipeAuthorDisplay(r),
           r.category || "",
           ...(r.tags || []),
           ...(r.ingredients || [])
@@ -2156,7 +2337,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
             </div>
             <div class="flex items-center justify-between text-xs theme-text-muted border-t border-stone-200/80 dark:border-white/10 pt-3">
               <span>${(r.ingredients || []).length} hozzávaló • ${escapeHtml(String(r.servings || 4))} adag</span>
-              <span class="font-mono theme-text-sub">👤 ${escapeHtml(r.author || "Család")}</span>
+              <span class="theme-text-sub font-semibold">👤 ${escapeHtml(getRecipeAuthorDisplay(r))}</span>
             </div>
           </article>
         `
@@ -2438,7 +2619,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       document.getElementById("vCat").textContent = recipe.category || "Egyéb";
       document.getElementById("vTitle").textContent = recipe.title;
       document.getElementById("vStickyTitle").textContent = recipe.title;
-      document.getElementById("vAuthor").textContent = `Feltöltötte: ${recipe.author || "Család"} • Idő: ${recipe.time || "-"} • Alap: ${recipe.servings || 4} adag`;
+      document.getElementById("vAuthor").textContent = `Feltöltötte: ${getRecipeAuthorDisplay(recipe)} • Idő: ${recipe.time || "-"} • Alap: ${recipe.servings || 4} adag`;
       document.getElementById("vDesc").textContent = recipe.desc || "";
 
       const tagsWrap = document.getElementById("vTagsWrap");
@@ -2815,9 +2996,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     document.getElementById("recipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("fId").value;
-      const authorName = isPreviewMode
-        ? "Bálint (előnézet)"
-        : auth?.currentUser?.email?.split("@")[0] || "Család";
+      const authorName = currentUserProfile.username || "Család";
 
       const payload = {
         title: document.getElementById("fTitle").value.trim(),
@@ -2830,7 +3009,8 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         tags: getFormTags(),
         ingredients: document.getElementById("fIngredients").value.split("\n").map((s) => s.trim()).filter(Boolean),
         steps: document.getElementById("fSteps").value.split("\n").map((s) => s.trim()).filter(Boolean),
-        author: authorName
+        author: authorName,
+        authorEmail: currentUserProfile.email
       };
 
       if (isPreviewMode) {
@@ -2970,13 +3150,11 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         return;
       }
 
-      const authorName = isPreviewMode
-        ? "Bálint (előnézet)"
-        : auth?.currentUser?.email?.split("@")[0] || "Bálint";
+      const authorName = currentUserProfile.username || "Bálint";
 
       if (isPreviewMode) {
         missing.forEach((item, idx) => {
-          recipes.unshift({ id: "seed_" + Date.now() + "_" + idx, ...item, author: authorName });
+          recipes.unshift({ id: "seed_" + Date.now() + "_" + idx, ...item, author: authorName, authorEmail: currentUserProfile.email });
         });
         renderRecipes();
         showToast(`${missing.length} alap családi recept betöltve!`);
@@ -2988,6 +3166,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
           await addDoc(collection(db, "recipes"), {
             ...item,
             author: authorName,
+            authorEmail: currentUserProfile.email,
             createdAt: serverTimestamp()
           });
         }
@@ -3064,7 +3243,8 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!formModal.classList.contains("hidden")) formModal.classList.add("hidden");
+        if (!profileModal.classList.contains("hidden")) profileModal.classList.add("hidden");
+        else if (!formModal.classList.contains("hidden")) formModal.classList.add("hidden");
         else if (!viewModal.classList.contains("hidden")) closeViewModalHandler();
       }
     });
@@ -3097,7 +3277,6 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       });
     });
 
-    // Sűrűségek (g / ml)
     const ingredientDensity = {
       flour: 0.55,
       water: 1.0,
@@ -3254,7 +3433,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
           splash.style.opacity = "0";
           splash.style.visibility = "hidden";
           setTimeout(() => splash.remove(), 500);
-        }, 650);
+        }, 450);
       }
     });
 
