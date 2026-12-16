@@ -1,9 +1,10 @@
-const CACHE_NAME = "konyhalab-v1";
+const CACHE_NAME = "konyhalab-v2";
 const APP_SHELL = [
   "/konyhalab/",
   "/konyhalab/index.html",
   "/konyhalab/manifest.json",
-  "/konyhalab/icon.svg"
+  "/konyhalab/icon-192.png",
+  "/konyhalab/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
