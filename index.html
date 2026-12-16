@@ -1605,13 +1605,12 @@ Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2
               <div class="text-sm font-bold theme-text-main truncate">👤 ${escapeHtml(u.username)}</div>
               <div class="font-mono text-[11px] theme-text-muted truncate">${escapeHtml(u.email)}</div>
             </div>
-            <button type="button" data-rename-uid="${escapeHtml(u.uid)}" data-rename-curr="${escapeHtml(u.username)}" class="rename-member-btn px-3 py-1.5 rounded-xl theme-card border text-xs font-semibold theme-text-sub hover:theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer shrink-0">
-              ✏️ Átnevezés
-            </button>
+            <span class="px-2.5 py-1 rounded-xl theme-card border text-[11px] theme-text-muted shrink-0">Családtag</span>
           </div>
         `
         )
         .join("");
+    }
 
       wrap.querySelectorAll(".rename-member-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
