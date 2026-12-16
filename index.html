@@ -1,36 +1,37 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="hu" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#11100f" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>KonyhaLab — Családi Receptkönyv & Tésztakalkulátor</title>
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d97706'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%2311100f'%3EKL%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23d97706'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%2311100f'%3EKL%3C/text%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            studio: {
-              bg: '#0f1115',
-              card: '#171a21',
-              elevated: '#1e222b',
-              border: 'rgba(255, 255, 255, 0.09)',
-            },
             amberbrand: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
+              400: 'var(--accent-light)',
+              500: 'var(--accent-primary)',
+              600: 'var(--accent-dark)',
             },
             emeraldbrand: {
               400: '#34d399',
@@ -43,12 +44,73 @@
   </script>
 
   <style>
+    :root {
+      /* Világos mód: Meleg Vajkrém & Terrakotta (Gasztro-Editorial) */
+      --bg-main: #faf6f0;
+      --bg-card: #ffffff;
+      --bg-elevated: #f3ece1;
+      --border-subtle: rgba(120, 72, 24, 0.13);
+      --text-primary: #1c1917;
+      --text-secondary: #44403c;
+      --text-muted: #78716c;
+      --accent-primary: #c2590a;
+      --accent-light: #d97706;
+      --accent-dark: #9a3412;
+      --header-glass: rgba(250, 246, 240, 0.9);
+      --shadow-card: 0 2px 12px rgba(68, 44, 18, 0.05);
+    }
+
+    html.dark {
+      /* Sötét mód: Mély Eszpresszó & Meleg Arany */
+      --bg-main: #11100f;
+      --bg-card: #1a1816;
+      --bg-elevated: #24211e;
+      --border-subtle: rgba(255, 245, 230, 0.09);
+      --text-primary: #f5f2ed;
+      --text-secondary: #d6d1c9;
+      --text-muted: #9e968c;
+      --accent-primary: #e59a32;
+      --accent-light: #f5b95b;
+      --accent-dark: #c27816;
+      --header-glass: rgba(17, 16, 15, 0.9);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      background-color: #0f1115;
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-elevated {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-subtle);
+    }
+
+    .theme-header {
+      background-color: var(--header-glass);
+      border-color: var(--border-subtle);
+    }
+
+    .theme-text-main { color: var(--text-primary); }
+    .theme-text-sub { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
     }
 
     input[type="range"] {
@@ -57,29 +119,30 @@
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: #262b36;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
       outline: none;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      background: #f59e0b;
-      border: 3px solid #f3f4f6;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+      background: var(--accent-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(194, 89, 10, 0.4);
       cursor: pointer;
     }
 
     input[type="range"]::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      background: #f59e0b;
-      border: 3px solid #f3f4f6;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+      background: var(--accent-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(194, 89, 10, 0.4);
       cursor: pointer;
     }
 
@@ -92,52 +155,121 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Ugrálásmentes görgetés a receptnézetben */
+    #viewScrollArea {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Kompakt sticky sáv: csak opacity/transform változik, SOHA nem változtatja a görgetési magasságot */
+    #viewStickyBar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    #viewStickyBar.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Nagybetűs Konyhapult mód */
+    .kitchen-large-mode #vIngList li label {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      padding: 0.9rem 1rem;
+    }
+    .kitchen-large-mode #vStepList li {
+      font-size: 1.15rem;
+      line-height: 1.75;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #0f1115; }
-    ::-webkit-scrollbar-thumb { background: #262b36; border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.35); border-radius: 999px; }
+
+    /* Letisztult nyomtatási nézet */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      #authScreen, #appShell, #formModal, #toastBox, .no-print { display: none !important; }
+      #viewModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #viewModal > div {
+        max-height: none !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+      }
+      #viewScrollArea { overflow: visible !important; }
+      .theme-text-main, .theme-text-sub, .theme-text-muted { color: #111111 !important; }
+      .theme-elevated, .theme-card { background: #ffffff !important; border-color: #d4d4d4 !important; box-shadow: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amberbrand-500 selection:text-slate-950">
 
+  <!-- Akadálymentes ugrás -->
+  <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amberbrand-500 focus:text-slate-950 focus:font-bold focus:text-sm">
+    Ugrás a fő tartalomra
+  </a>
+
   <!-- TOAST MESSAGE BOX -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-studio-card border border-amberbrand-500/40 text-gray-100 text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
-    <span id="toastDot" class="w-2 h-2 rounded-full bg-emeraldbrand-500"></span>
-    <span id="toastText">Művelet sikeres!</span>
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-2xl theme-card border shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3 max-w-[90vw]">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emeraldbrand-500 shrink-0"></span>
+    <span id="toastText" class="text-xs sm:text-sm font-medium theme-text-main">Művelet sikeres!</span>
   </div>
 
-  <!-- 1. ZÁRT BELÉPŐKÉPERNYŐ (LOGIN GATE) -->
-  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_18%,rgba(245,158,11,0.11),transparent_58%)]">
-    <div class="w-full max-w-md rounded-3xl bg-studio-card border border-white/10 p-7 sm:p-9 shadow-2xl fade-in">
+  <!-- ===================================================================== -->
+  <!-- 1. ZÁRT BELÉPŐKÉPERNYŐ (LOGIN GATE)                                    -->
+  <!-- ===================================================================== -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_18%,rgba(229,154,50,0.12),transparent_60%)] relative">
+    <button type="button" class="theme-toggle-btn fixed top-4 right-4 z-20 px-3.5 py-2.5 rounded-2xl theme-card border text-xs font-semibold theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer flex items-center gap-2 min-h-[44px]" aria-label="Világos vagy sötét mód váltása">
+      <span class="theme-icon">☀️</span>
+      <span class="theme-label hidden sm:inline">Vajkrém mód</span>
+    </button>
+
+    <div class="w-full max-w-md rounded-3xl theme-card border p-7 sm:p-9 shadow-2xl fade-in">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amberbrand-500/15 border border-amberbrand-500/35 text-amberbrand-400 font-mono text-xs font-semibold tracking-wide mb-5">
         <span>🔒</span>
         <span>CSALÁDI PRIVÁT HOZZÁFÉRÉS</span>
       </div>
 
       <div class="flex items-center gap-3 mb-2">
-        <div class="w-10 h-10 rounded-xl bg-amberbrand-500 text-slate-950 font-mono font-extrabold text-base flex items-center justify-center shadow-lg shadow-amberbrand-500/20">
+        <div class="w-11 h-11 rounded-2xl bg-amberbrand-500 text-slate-950 font-serif font-bold text-lg flex items-center justify-center shadow-lg">
           KL
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h1 class="font-serif text-3xl font-bold theme-text-main tracking-tight">
           Konyha<span class="text-amberbrand-500">Lab</span>
         </h1>
       </div>
 
-      <p class="text-sm text-gray-400 leading-relaxed mb-6">
+      <p class="text-sm theme-text-muted leading-relaxed mb-6">
         Közös családi recepttár és pék-százalékos tésztakalkulátor. A tartalom megtekintéséhez lépj be a családi fiókoddal.
       </p>
 
-      <!-- onsubmit="return false" megakadályozza az oldal újratöltését, ha a script valamiért nem tölt be -->
       <form id="loginForm" class="space-y-4" onsubmit="return false;">
         <div>
-          <label for="loginEmail" class="block text-xs font-semibold text-gray-300 mb-1.5">E-mail cím</label>
-          <input id="loginEmail" type="email" required autocomplete="email" placeholder="pl. anya@konyhalab.hu" class="w-full px-4 py-3 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500 transition" />
+          <label for="loginEmail" class="block text-xs font-semibold theme-text-sub mb-1.5">E-mail cím</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="pl. anya@konyhalab.hu" class="w-full px-4 py-3.5 rounded-xl theme-elevated border text-sm theme-text-main placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-amberbrand-500 transition min-h-[46px]" />
         </div>
 
         <div>
-          <label for="loginPass" class="block text-xs font-semibold text-gray-300 mb-1.5">Jelszó</label>
+          <label for="loginPass" class="block text-xs font-semibold theme-text-sub mb-1.5">Jelszó</label>
           <div class="relative">
-            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-4 pr-11 py-3 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500 transition" />
-            <button type="button" id="togglePassBtn" aria-label="Jelszó megjelenítése" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-white transition cursor-pointer">
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-4 pr-12 py-3.5 rounded-xl theme-elevated border text-sm theme-text-main placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-amberbrand-500 transition min-h-[46px]" />
+            <button type="button" id="togglePassBtn" aria-label="Jelszó megjelenítése" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 theme-text-muted hover:theme-text-main transition cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -146,143 +278,171 @@
           </div>
         </div>
 
-        <button type="submit" id="loginBtn" class="w-full py-3.5 px-5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-sm shadow-lg shadow-amberbrand-500/20 transition cursor-pointer">
+        <button type="submit" id="loginBtn" class="w-full py-3.5 px-5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer min-h-[48px]">
           Belépés a konyhába
         </button>
       </form>
 
-      <div id="authError" class="hidden mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/35 text-red-300 text-xs leading-relaxed"></div>
+      <div id="authError" role="alert" class="hidden mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/35 text-red-700 dark:text-red-300 text-xs leading-relaxed"></div>
 
-      <div id="previewDemoWrap" class="hidden mt-5 pt-4 border-t border-white/10">
-        <button type="button" id="openPreviewBtn" class="w-full py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-gray-300 hover:text-white transition cursor-pointer flex items-center justify-center gap-2">
+      <div id="previewDemoWrap" class="hidden mt-5 pt-4 border-t border-stone-200 dark:border-white/10">
+        <button type="button" id="openPreviewBtn" class="w-full py-3 px-4 rounded-xl theme-elevated border text-xs font-medium theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center justify-center gap-2 min-h-[44px]">
           <span>👁️ Előnézet megnyitása</span>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- 2. FŐ ALKALMAZÁS -->
+  <!-- ===================================================================== -->
+  <!-- 2. FŐ ALKALMAZÁS                                                      -->
+  <!-- ===================================================================== -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
-    <header class="sticky top-0 z-30 bg-studio-bg/85 backdrop-blur-xl border-b border-white/10">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 theme-header backdrop-blur-xl border-b">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded-lg bg-amberbrand-500 text-slate-950 font-mono font-extrabold text-xs">KL</span>
-          <span class="font-extrabold text-base sm:text-lg text-white tracking-tight">KonyhaLab</span>
+          <span class="w-8 h-8 rounded-xl bg-amberbrand-500 text-slate-950 font-serif font-bold text-sm flex items-center justify-center">KL</span>
+          <span class="font-serif font-bold text-lg sm:text-xl theme-text-main tracking-tight">KonyhaLab</span>
         </div>
 
-        <nav class="flex items-center gap-1.5 bg-studio-card p-1 rounded-2xl border border-white/10">
-          <button type="button" data-tab="recipesTab" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-studio-elevated text-white transition cursor-pointer">
-            📖 Családi Receptek
+        <nav aria-label="Fő navigáció" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1 theme-card p-1 rounded-2xl border">
+          <button type="button" data-tab="recipesTab" class="main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]">
+            📖 Receptkönyv
           </button>
-          <button type="button" data-tab="calcTab" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition cursor-pointer">
-            🍕 Tészta & Tepsi Kalkulátor
+          <button type="button" data-tab="calcTab" class="main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]">
+            🍕 Tészta & Sütő
           </button>
         </nav>
 
-        <div class="flex items-center gap-2.5 text-xs">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-studio-card border border-white/10">
+        <div class="order-2 sm:order-3 flex items-center gap-2 text-xs">
+          <button type="button" class="theme-toggle-btn px-2.5 py-2 rounded-xl theme-card border theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer flex items-center gap-1.5 min-h-[40px]" aria-label="Téma váltása" title="Vajkrém / Eszpresszó mód">
+            <span class="theme-icon text-sm">☀️</span>
+          </button>
+
+          <button type="button" id="exportJsonBtn" title="Összes recept biztonsági mentése (JSON)" aria-label="Receptek mentése JSON fájlba" class="px-2.5 py-2 rounded-xl theme-card border theme-text-sub hover:theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer min-h-[40px]">
+            💾
+          </button>
+
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl theme-card border min-h-[40px]">
             <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emeraldbrand-500 animate-pulse"></span>
-            <span id="currentUserLabel" class="font-mono text-gray-200 font-semibold">család</span>
+            <span id="currentUserLabel" class="font-mono theme-text-sub font-semibold max-w-[85px] sm:max-w-none truncate">család</span>
           </div>
-          <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-studio-elevated hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-gray-300 hover:text-red-200 font-semibold transition cursor-pointer">
+
+          <button type="button" id="logoutBtn" class="px-3 py-2 rounded-xl theme-elevated hover:bg-red-500/15 border hover:border-red-500/40 theme-text-sub hover:text-red-600 dark:hover:text-red-300 font-semibold transition cursor-pointer min-h-[40px]">
             Kilépés
           </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <main id="mainContent" class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 flex-1">
 
       <!-- TAB 1: CSALÁDI RECEPTKÖNYV -->
       <section id="recipesTab" class="fade-in space-y-5">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div class="relative flex-1">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
-            <input type="search" id="searchInput" placeholder="Keresés név, hozzávaló, leírás vagy feltöltő alapján..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-studio-card border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500 transition" />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 theme-text-muted text-sm">🔍</span>
+            <input type="search" id="searchInput" aria-label="Receptek keresése" placeholder="Keresés névre vagy alapanyagokra (pl. csirke tejszín)..." class="w-full pl-10 pr-4 py-3 rounded-2xl theme-card border text-sm theme-text-main placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:border-amberbrand-500 transition min-h-[46px]" />
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="seedBtn" class="px-3.5 py-2.5 rounded-xl bg-studio-card hover:bg-studio-elevated border border-white/10 text-xs sm:text-sm font-semibold text-gray-200 transition cursor-pointer">
-              ✨ Alap családi receptek betöltése
+            <button type="button" id="randomRecipeBtn" class="flex-1 sm:flex-initial px-3.5 py-3 rounded-2xl theme-card hover:border-amberbrand-500/50 border text-xs sm:text-sm font-semibold theme-text-main transition cursor-pointer min-h-[46px]">
+              🎲 Mit főzzünk ma?
             </button>
-            <button type="button" id="newRecipeBtn" class="px-4 py-2.5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-amberbrand-500/20 transition cursor-pointer">
-              + Új recept felvétele
+            <button type="button" id="seedBtn" class="px-3.5 py-3 rounded-2xl theme-card hover:border-amberbrand-500/40 border text-xs sm:text-sm font-semibold theme-text-sub transition cursor-pointer min-h-[46px]" title="Alap családi receptek betöltése">
+              ✨ Alapok
+            </button>
+            <button type="button" id="newRecipeBtn" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-md transition cursor-pointer min-h-[46px]">
+              + Új recept
             </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div id="categoryBar" class="flex flex-wrap gap-2">
-            <button type="button" data-cat="Összes" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition">Összes</button>
-            <button type="button" data-cat="Pizza & Tészta" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Pizza & Tészta</button>
-            <button type="button" data-cat="Főétel" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Főétel</button>
-            <button type="button" data-cat="Leves" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Leves</button>
-            <button type="button" data-cat="Desszert" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Desszert</button>
-            <button type="button" data-cat="Péksütemény" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Péksütemény</button>
-            <button type="button" data-cat="Egyéb" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition">Egyéb</button>
+        <!-- Kategóriák + Gyors szűrők -->
+        <div class="space-y-2.5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button type="button" data-cat="Összes" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition min-h-[36px]">Összes</button>
+              <button type="button" data-cat="Pizza & Tészta" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Pizza & Tészta</button>
+              <button type="button" data-cat="Főétel" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Főétel</button>
+              <button type="button" data-cat="Leves" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Leves</button>
+              <button type="button" data-cat="Desszert" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Desszert</button>
+              <button type="button" data-cat="Péksütemény" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Péksütemény</button>
+              <button type="button" data-cat="Egyéb" class="cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]">Egyéb</button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="onlyFavsBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold theme-card border theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center gap-1.5 min-h-[36px]">
+                <span>❤️</span>
+                <span>Kedvencek</span>
+              </button>
+              <button type="button" id="onlyQuickBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold theme-card border theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center gap-1.5 min-h-[36px]">
+                <span>⚡</span>
+                <span>Gyors (≤ 30p)</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="onlyFavsBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-              <span>❤️</span>
-              <span>Kedvencek</span>
-            </button>
-            <button type="button" id="onlyQuickBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>Gyors (≤ 30 perc)</span>
-            </button>
+          <!-- Alkalom / Szezon címkék -->
+          <div id="tagFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
+            <span class="theme-text-muted font-medium mr-1 shrink-0">Alkalom:</span>
+            <button type="button" data-tag="" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg bg-amberbrand-500/15 text-amberbrand-400 font-semibold cursor-pointer transition">Minden</button>
+            <button type="button" data-tag="Hétvégi" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition">#Hétvégi</button>
+            <button type="button" data-tag="Vendégváró" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition">#Vendégváró</button>
+            <button type="button" data-tag="Karácsony" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition">#Karácsony</button>
+            <button type="button" data-tag="Bogrács" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition">#Bogrács</button>
+            <button type="button" data-tag="Fitt" class="tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition">#Fitt</button>
           </div>
         </div>
 
-        <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </section>
 
-      <!-- TAB 2: PROFI PÉK-SZÁZALÉKOS TÉSZTA & TEPSI KALKULÁTOR -->
+      <!-- TAB 2: PROFI PÉK-SZÁZALÉKOS TÉSZTA, TEPSI & SÜTŐ KALKULÁTOR -->
       <section id="calcTab" class="hidden fade-in">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          <div class="lg:col-span-7 rounded-2xl bg-studio-card border border-white/10 p-5 sm:p-6 space-y-5">
+          <div class="lg:col-span-7 rounded-3xl theme-card border p-5 sm:p-7 space-y-5">
             <div>
               <span class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-semibold">BAKER'S PERCENTAGE ENGINE</span>
-              <h2 class="text-xl font-bold text-white mt-0.5">Pék-százalékos Tésztakalkulátor</h2>
+              <h2 class="font-serif text-2xl font-bold theme-text-main mt-0.5">Pék-százalékos Tésztakalkulátor</h2>
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button type="button" data-preset="neapolitan" class="preset-btn px-3.5 py-2 rounded-xl bg-amberbrand-500 text-slate-950 text-xs font-bold transition cursor-pointer">
+              <button type="button" data-preset="neapolitan" class="preset-btn px-3.5 py-2.5 rounded-xl bg-amberbrand-500 text-slate-950 text-xs font-bold transition cursor-pointer min-h-[40px]">
                 🇮🇹 Nápolyi pizza (67%)
               </button>
-              <button type="button" data-preset="ny" class="preset-btn px-3.5 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition cursor-pointer">
+              <button type="button" data-preset="ny" class="preset-btn px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub transition cursor-pointer min-h-[40px]">
                 🗽 Ropogós / NY pizza (62%)
               </button>
-              <button type="button" data-preset="bread" class="preset-btn px-3.5 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition cursor-pointer">
+              <button type="button" data-preset="bread" class="preset-btn px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub transition cursor-pointer min-h-[40px]">
                 🍞 Házi kenyér (72%)
               </button>
-              <button type="button" data-preset="langos" class="preset-btn px-3.5 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition cursor-pointer">
+              <button type="button" data-preset="langos" class="preset-btn px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub transition cursor-pointer min-h-[40px]">
                 🫓 Lángos (60%)
               </button>
-              <button type="button" data-preset="kalacs" class="preset-btn px-3.5 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition cursor-pointer">
+              <button type="button" data-preset="kalacs" class="preset-btn px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub transition cursor-pointer min-h-[40px]">
                 🥐 Foszlós kalács (55%)
               </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="cBalls" class="block text-xs font-medium text-gray-300 mb-1.5">Gombócok / adagok száma (db)</label>
-                <input type="number" id="cBalls" value="4" min="1" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cBalls" class="block text-xs font-medium theme-text-sub mb-1.5">Gombócok / adagok száma (db)</label>
+                <input type="number" id="cBalls" value="4" min="1" max="50" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
               <div>
-                <label for="cBallWeight" class="block text-xs font-medium text-gray-300 mb-1.5">Egy gombóc súlya (g)</label>
-                <input type="number" id="cBallWeight" value="260" min="50" max="2500" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cBallWeight" class="block text-xs font-medium theme-text-sub mb-1.5">Egy gombóc súlya (g)</label>
+                <input type="number" id="cBallWeight" value="260" min="50" max="2500" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-studio-elevated border border-white/10 space-y-2">
+            <div class="p-4 rounded-2xl theme-elevated border space-y-2.5">
               <div class="flex items-center justify-between">
-                <label for="cHydration" class="text-xs sm:text-sm font-semibold text-gray-200">Hidratáció (víz aránya a liszthez)</label>
+                <label for="cHydration" class="text-xs sm:text-sm font-semibold theme-text-main">Hidratáció (víz aránya a liszthez)</label>
                 <span id="cHydVal" class="font-mono text-sm font-bold text-amberbrand-400">67%</span>
               </div>
               <input type="range" id="cHydration" min="50" max="85" value="67" />
-              <div class="flex justify-between font-mono text-[10px] text-gray-500">
+              <div class="flex justify-between font-mono text-[10px] theme-text-muted">
                 <span>50% (Feszes)</span>
                 <span>67% (Nápolyi)</span>
                 <span>75% (Focaccia)</span>
@@ -292,23 +452,23 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="cSalt" class="block text-xs font-medium text-gray-300 mb-1.5">Só (%)</label>
-                <input type="number" id="cSalt" value="2.7" step="0.1" min="0" max="5" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cSalt" class="block text-xs font-medium theme-text-sub mb-1.5">Só (%)</label>
+                <input type="number" id="cSalt" value="2.7" step="0.1" min="0" max="5" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
               <div>
-                <label for="cOil" class="block text-xs font-medium text-gray-300 mb-1.5">Olívaolaj / zsiradék (%)</label>
-                <input type="number" id="cOil" value="0" step="0.5" min="0" max="20" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cOil" class="block text-xs font-medium theme-text-sub mb-1.5">Olívaolaj / zsiradék (%)</label>
+                <input type="number" id="cOil" value="0" step="0.5" min="0" max="20" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="cPoolish" class="block text-xs font-medium text-gray-300 mb-1.5">Előtészta / Poolish arány (%)</label>
-                <input type="number" id="cPoolish" value="0" step="5" min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cPoolish" class="block text-xs font-medium theme-text-sub mb-1.5">Előtészta / Poolish arány (%)</label>
+                <input type="number" id="cPoolish" value="0" step="5" min="0" max="50" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
               <div>
-                <label for="cYeastType" class="block text-xs font-medium text-gray-300 mb-1.5">Élesztő típusa</label>
-                <select id="cYeastType" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm font-medium text-white focus:outline-none focus:border-amberbrand-500">
+                <label for="cYeastType" class="block text-xs font-medium theme-text-sub mb-1.5">Élesztő típusa</label>
+                <select id="cYeastType" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm font-medium theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]">
                   <option value="fresh">Friss élesztő (kocka)</option>
                   <option value="dry">Szárított instant élesztő</option>
                 </select>
@@ -317,12 +477,12 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="cHours" class="block text-xs font-medium text-gray-300 mb-1.5">Kelesztési idő (óra)</label>
-                <input type="number" id="cHours" value="24" min="1" max="96" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm font-bold text-white focus:outline-none focus:border-amberbrand-500" />
+                <label for="cHours" class="block text-xs font-medium theme-text-sub mb-1.5">Kelesztési idő (óra)</label>
+                <input type="number" id="cHours" value="24" min="1" max="96" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
               </div>
               <div>
-                <label for="cTemp" class="block text-xs font-medium text-gray-300 mb-1.5">Kelesztési hőmérséklet</label>
-                <select id="cTemp" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm font-medium text-white focus:outline-none focus:border-amberbrand-500">
+                <label for="cTemp" class="block text-xs font-medium theme-text-sub mb-1.5">Kelesztési hőmérséklet</label>
+                <select id="cTemp" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm font-medium theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]">
                   <option value="fridge">Hűtőben (4–6 °C)</option>
                   <option value="room">Szobahőn (21–23 °C)</option>
                 </select>
@@ -331,31 +491,32 @@
           </div>
 
           <div class="lg:col-span-5 space-y-5">
-            <div class="rounded-2xl bg-studio-card border border-amberbrand-500/35 p-5 sm:p-6 shadow-xl">
-              <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-3">
-                <h3 class="text-lg font-bold text-white">Pontos Kimérés</h3>
-                <span class="font-mono text-xs text-gray-400">Összsúly: <strong id="outTotal" class="text-amberbrand-400 text-sm">1040 g</strong></span>
+            <!-- Pontos kimérés -->
+            <div class="rounded-3xl theme-card border border-amberbrand-500/40 p-5 sm:p-6">
+              <div class="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-3.5 mb-3">
+                <h3 class="font-serif text-xl font-bold theme-text-main">Pontos Kimérés</h3>
+                <span class="font-mono text-xs theme-text-muted">Összsúly: <strong id="outTotal" class="text-amberbrand-400 text-sm">1040 g</strong></span>
               </div>
 
-              <div class="divide-y divide-white/[0.08] text-sm">
+              <div class="divide-y divide-stone-200/80 dark:divide-white/[0.08] text-sm">
                 <div class="py-2.5 flex justify-between">
-                  <span class="text-gray-300">Liszt (főtészta)</span>
-                  <span id="outFlour" class="font-mono font-bold text-white">0 g</span>
+                  <span class="theme-text-sub">Liszt (főtészta)</span>
+                  <span id="outFlour" class="font-mono font-bold theme-text-main">0 g</span>
                 </div>
                 <div class="py-2.5 flex justify-between">
-                  <span class="text-gray-300">Víz (főtészta)</span>
-                  <span id="outWater" class="font-mono font-bold text-sky-400">0 ml</span>
+                  <span class="theme-text-sub">Víz (főtészta)</span>
+                  <span id="outWater" class="font-mono font-bold text-sky-600 dark:text-sky-400">0 ml</span>
                 </div>
                 <div class="py-2.5 flex justify-between">
-                  <span class="text-gray-300">Só</span>
-                  <span id="outSalt" class="font-mono font-bold text-white">0 g</span>
+                  <span class="theme-text-sub">Só</span>
+                  <span id="outSalt" class="font-mono font-bold theme-text-main">0 g</span>
                 </div>
                 <div class="py-2.5 flex justify-between">
-                  <span class="text-gray-300">Olívaolaj / zsiradék</span>
-                  <span id="outOil" class="font-mono font-bold text-white">0 g</span>
+                  <span class="theme-text-sub">Olívaolaj / zsiradék</span>
+                  <span id="outOil" class="font-mono font-bold theme-text-main">0 g</span>
                 </div>
                 <div class="py-2.5 flex justify-between">
-                  <span class="text-gray-300">Élesztő (<span id="outYeastLabel">friss</span>)</span>
+                  <span class="theme-text-sub">Élesztő (<span id="outYeastLabel">friss</span>)</span>
                   <span id="outYeast" class="font-mono font-bold text-amberbrand-400">0 g</span>
                 </div>
               </div>
@@ -364,52 +525,74 @@
                 <div class="font-mono text-xs font-bold uppercase text-amberbrand-400 mb-1">
                   Előtészta (Poolish) — előző nap bekeverve
                 </div>
-                <div id="poolishText" class="font-mono text-xs sm:text-sm text-gray-100 leading-relaxed"></div>
+                <div id="poolishText" class="font-mono text-xs sm:text-sm theme-text-main leading-relaxed"></div>
               </div>
             </div>
 
-            <div class="rounded-2xl bg-studio-card border border-white/10 p-5 sm:p-6 space-y-5">
-              <h3 class="text-base font-bold text-white border-b border-white/10 pb-3">
-                Tepsiméret-átváltó (Mennyiség szorzó)
+            <!-- Sütési hőfok & Légkeverés-átváltó -->
+            <div class="rounded-3xl theme-card border p-5 sm:p-6 space-y-3.5">
+              <div class="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-3">
+                <h3 class="font-serif text-lg font-bold theme-text-main">🔥 Sütő & Légkeverés-átváltó</h3>
+              </div>
+              <div>
+                <label for="ovenTraditionalC" class="block text-xs theme-text-muted mb-1.5">Receptben írt alsó-felső sütés (°C)</label>
+                <input type="number" id="ovenTraditionalC" value="200" min="80" max="300" step="5" class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border font-mono text-sm font-bold theme-text-main focus:outline-none focus:border-amberbrand-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl theme-elevated border">
+                  <div class="text-[11px] theme-text-muted">Légkeveréses</div>
+                  <div id="ovenFanOut" class="font-mono text-base font-bold text-amberbrand-400 mt-0.5">180 °C</div>
+                </div>
+                <div class="p-3 rounded-xl theme-elevated border">
+                  <div class="text-[11px] theme-text-muted">Fahrenheit (USA)</div>
+                  <div id="ovenFahrOut" class="font-mono text-base font-bold theme-text-main mt-0.5">392 °F</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tepsiméret-átváltó -->
+            <div class="rounded-3xl theme-card border p-5 sm:p-6 space-y-4">
+              <h3 class="font-serif text-lg font-bold theme-text-main border-b border-stone-200 dark:border-white/10 pb-3">
+                Tepsiméret-átváltó
               </h3>
 
-              <div class="p-3.5 rounded-xl bg-studio-elevated border border-white/10 space-y-2.5">
+              <div class="p-3.5 rounded-2xl theme-elevated border space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-gray-200">⭕ Kerek forma / Pizza (Ø cm)</span>
-                  <span class="font-mono text-xs text-gray-400">Szorzó: <strong id="roundPanRatio" class="text-amberbrand-400 text-sm">1.47x</strong></span>
+                  <span class="text-xs font-semibold theme-text-main">⭕ Kerek forma / Pizza (Ø cm)</span>
+                  <span class="font-mono text-xs theme-text-muted">Szorzó: <strong id="roundPanRatio" class="text-amberbrand-400 text-sm">1.47x</strong></span>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] text-gray-400 mb-1">Eredeti átmérő (cm)</label>
-                    <input type="number" id="panRoundFrom" value="28" min="10" max="70" class="w-full px-3 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-sm font-bold text-white" />
+                    <label for="panRoundFrom" class="block text-[11px] theme-text-muted mb-1">Eredeti (cm)</label>
+                    <input type="number" id="panRoundFrom" value="28" min="10" max="70" class="w-full px-3 py-2 rounded-lg theme-card border font-mono text-sm font-bold theme-text-main" />
                   </div>
                   <div>
-                    <label class="block text-[11px] text-gray-400 mb-1">Új átmérő (cm)</label>
-                    <input type="number" id="panRoundTo" value="34" min="10" max="70" class="w-full px-3 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-sm font-bold text-white" />
+                    <label for="panRoundTo" class="block text-[11px] theme-text-muted mb-1">Új (cm)</label>
+                    <input type="number" id="panRoundTo" value="34" min="10" max="70" class="w-full px-3 py-2 rounded-lg theme-card border font-mono text-sm font-bold theme-text-main" />
                   </div>
                 </div>
               </div>
 
-              <div class="p-3.5 rounded-xl bg-studio-elevated border border-white/10 space-y-2.5">
+              <div class="p-3.5 rounded-2xl theme-elevated border space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-gray-200">▭ Szögletes tepsi (cm × cm)</span>
-                  <span class="font-mono text-xs text-gray-400">Szorzó: <strong id="rectPanRatio" class="text-emeraldbrand-400 text-sm">1.60x</strong></span>
+                  <span class="text-xs font-semibold theme-text-main">▭ Szögletes tepsi (cm × cm)</span>
+                  <span class="font-mono text-xs theme-text-muted">Szorzó: <strong id="rectPanRatio" class="text-emerald-600 dark:text-emerald-400 text-sm">1.60x</strong></span>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] text-gray-400 mb-1">Eredeti (szél × hossz)</label>
+                    <label class="block text-[11px] theme-text-muted mb-1">Eredeti</label>
                     <div class="flex items-center gap-1.5">
-                      <input type="number" id="panRectFromW" value="25" min="10" max="80" class="w-full px-2 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-xs font-bold text-white text-center" />
-                      <span class="text-gray-500 text-xs">×</span>
-                      <input type="number" id="panRectFromL" value="30" min="10" max="80" class="w-full px-2 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-xs font-bold text-white text-center" />
+                      <input type="number" id="panRectFromW" aria-label="Eredeti szélesség" value="25" min="10" max="80" class="w-full px-2 py-2 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center" />
+                      <span class="theme-text-muted text-xs">×</span>
+                      <input type="number" id="panRectFromL" aria-label="Eredeti hosszúság" value="30" min="10" max="80" class="w-full px-2 py-2 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center" />
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] text-gray-400 mb-1">Új (szél × hossz)</label>
+                    <label class="block text-[11px] theme-text-muted mb-1">Új</label>
                     <div class="flex items-center gap-1.5">
-                      <input type="number" id="panRectToW" value="30" min="10" max="80" class="w-full px-2 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-xs font-bold text-white text-center" />
-                      <span class="text-gray-500 text-xs">×</span>
-                      <input type="number" id="panRectToL" value="40" min="10" max="80" class="w-full px-2 py-2 rounded-lg bg-studio-bg border border-white/10 font-mono text-xs font-bold text-white text-center" />
+                      <input type="number" id="panRectToW" aria-label="Új szélesség" value="30" min="10" max="80" class="w-full px-2 py-2 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center" />
+                      <span class="theme-text-muted text-xs">×</span>
+                      <input type="number" id="panRectToL" aria-label="Új hosszúság" value="40" min="10" max="80" class="w-full px-2 py-2 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center" />
                     </div>
                   </div>
                 </div>
@@ -421,108 +604,165 @@
     </main>
   </div>
 
-  <!-- MODAL 1: RECEPT MEGTEKINTŐ & FŐZŐMÓD + KONYHAI IDŐZÍTŐK -->
-  <div id="viewModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="w-full max-w-3xl rounded-3xl bg-studio-card border border-white/15 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div class="p-5 sm:p-6 bg-studio-bg border-b border-white/10 flex items-start justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span id="vCat" class="inline-block px-3 py-1 rounded-full bg-amberbrand-500/15 text-amberbrand-400 font-mono text-xs font-semibold"></span>
-            <a id="vSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 hover:text-sky-200 text-xs font-semibold transition">
-              <span>🔗 Eredeti forrás</span>
-            </a>
-          </div>
-          <h2 id="vTitle" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight"></h2>
-          <p id="vAuthor" class="text-xs text-gray-400 mt-1"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="modalFavBtn" aria-label="Kedvenc" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-base flex items-center justify-center cursor-pointer transition">🤍</button>
-          <button type="button" id="closeViewModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
-        </div>
-      </div>
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: RECEPT MEGTEKINTŐ (UGRÁLÁSMENTES STICKY SÁV + FŐZŐMÓD)       -->
+  <!-- ===================================================================== -->
+  <div id="viewModal" role="dialog" aria-modal="true" aria-labelledby="vTitle" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div id="viewModalDialog" class="relative w-full max-w-3xl rounded-t-3xl sm:rounded-3xl theme-card border shadow-2xl overflow-hidden h-[94dvh] sm:h-auto sm:max-h-[92vh] flex flex-col">
 
-      <div class="px-5 sm:px-6 py-3 bg-studio-elevated border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs text-gray-400 mr-1">Adag szorzó:</span>
-          <button type="button" data-scale="0.5" class="scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-studio-bg text-gray-300 cursor-pointer">0.5x</button>
-          <button type="button" data-scale="1" class="scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-amberbrand-500 text-slate-950 cursor-pointer">1x</button>
-          <button type="button" data-scale="1.5" class="scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-studio-bg text-gray-300 cursor-pointer">1.5x</button>
-          <button type="button" data-scale="2" class="scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-studio-bg text-gray-300 cursor-pointer">2x</button>
-          <button type="button" data-scale="3" class="scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-studio-bg text-gray-300 cursor-pointer">3x</button>
-        </div>
-
-        <button type="button" id="wakeLockBtn" class="px-3 py-1.5 rounded-xl bg-studio-bg border border-white/10 text-xs font-semibold text-gray-300 hover:border-emeraldbrand-500/50 transition cursor-pointer flex items-center gap-1.5">
-          <span>📱 Képernyő ébrentartása:</span>
-          <strong id="wakeLockState" class="text-gray-400">KI</strong>
+      <!-- Ugrálásmentes lebegő sticky sáv (akkor csúszik be, ha a cím elgördült) -->
+      <div id="viewStickyBar" class="no-print absolute top-0 left-0 right-0 z-20 px-4 sm:px-6 py-2.5 theme-header backdrop-blur-xl border-b flex items-center justify-between gap-3">
+        <button type="button" id="stickyBackTopBtn" class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer group" title="Vissza a recept tetejére">
+          <span class="px-2 py-0.5 rounded-md bg-amberbrand-500/20 text-amberbrand-400 font-mono text-[11px] font-bold shrink-0">↑</span>
+          <span id="vStickyTitle" class="font-serif text-sm sm:text-base font-bold theme-text-main truncate group-hover:text-amberbrand-500 transition"></span>
         </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="stickyProgressText" class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mr-1">0%</span>
+          <button type="button" id="stickyFavBtn" aria-label="Kedvenc" class="w-9 h-9 rounded-xl theme-elevated border text-sm flex items-center justify-center cursor-pointer">🤍</button>
+          <button type="button" id="stickyCloseBtn" aria-label="Bezárás" class="w-9 h-9 rounded-xl theme-elevated border theme-text-main font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
       </div>
 
-      <!-- KONYHAI IDŐZÍTŐ SÁV -->
-      <div class="px-5 sm:px-6 py-3 bg-studio-bg/70 border-b border-white/10 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberbrand-400">⏱️ KONYHAI IDŐZÍTŐK</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <input type="text" id="customTimerLabel" placeholder="Címke (pl. Sütő)" class="w-28 sm:w-32 px-2.5 py-1 rounded-lg bg-studio-elevated border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500" />
-            <input type="number" id="customTimerMin" value="10" min="1" max="300" aria-label="Perc" class="w-16 px-2 py-1 rounded-lg bg-studio-elevated border border-white/10 font-mono text-xs font-bold text-white text-center focus:outline-none focus:border-amberbrand-500" />
-            <span class="text-xs text-gray-400">perc</span>
-            <button type="button" id="addCustomTimerBtn" class="px-2.5 py-1 rounded-lg bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-xs cursor-pointer transition">+ Indít</button>
+      <!-- Teljes, vajpuha görgethető recept konténer -->
+      <div id="viewScrollArea" class="overflow-y-auto flex-1">
+        <!-- Sentinel az IntersectionObserver számára -->
+        <div id="viewTopSentinel" class="h-1 w-full"></div>
+
+        <!-- Fejléc (természetesen görgetődik el, nulla ugrálással) -->
+        <div class="p-5 sm:p-7 theme-elevated/50 border-b border-stone-200 dark:border-white/10">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span id="vCat" class="inline-block px-3 py-1 rounded-full bg-amberbrand-500/15 text-amberbrand-400 font-mono text-xs font-semibold"></span>
+                <div id="vTagsWrap" class="flex flex-wrap items-center gap-1.5"></div>
+                <a id="vSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="no-print hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-700 dark:text-sky-300 hover:opacity-80 text-xs font-semibold transition">
+                  <span>🔗 Forrás</span>
+                </a>
+              </div>
+              <h2 id="vTitle" class="font-serif text-2xl sm:text-3xl font-bold theme-text-main leading-tight"></h2>
+              <p id="vAuthor" class="text-xs theme-text-muted mt-1.5"></p>
+            </div>
+            <div class="no-print flex items-center gap-2 shrink-0">
+              <button type="button" id="modalFavBtn" aria-label="Kedvenc jelölése" class="w-10 h-10 rounded-xl theme-card border text-base flex items-center justify-center cursor-pointer hover:border-amberbrand-500/50 transition">🤍</button>
+              <button type="button" id="closeViewModal" aria-label="Bezárás" class="w-10 h-10 rounded-xl theme-card border theme-text-main font-bold flex items-center justify-center cursor-pointer hover:border-amberbrand-500/50 transition">✕</button>
+            </div>
+          </div>
+
+          <!-- Főzővezérlők: Adagszorzó + Konyhapult (Aa+) + Ébrentartás + Nyomtatás -->
+          <div class="no-print mt-5 pt-4 border-t border-stone-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs theme-text-muted mr-1">Adag:</span>
+              <button type="button" data-scale="0.5" class="scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold theme-card border theme-text-sub cursor-pointer min-h-[34px]">0.5x</button>
+              <button type="button" data-scale="1" class="scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold bg-amberbrand-500 text-slate-950 cursor-pointer min-h-[34px]">1x</button>
+              <button type="button" data-scale="1.5" class="scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold theme-card border theme-text-sub cursor-pointer min-h-[34px]">1.5x</button>
+              <button type="button" data-scale="2" class="scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold theme-card border theme-text-sub cursor-pointer min-h-[34px]">2x</button>
+              <button type="button" data-scale="3" class="scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold theme-card border theme-text-sub cursor-pointer min-h-[34px]">3x</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="largeTextBtn" title="Nagy betűs konyhapult mód" class="px-2.5 py-1.5 rounded-xl theme-card border text-xs font-bold theme-text-sub hover:border-amberbrand-500/50 transition cursor-pointer min-h-[36px]">
+                Aa+
+              </button>
+              <button type="button" id="wakeLockBtn" class="px-3 py-1.5 rounded-xl theme-card border text-xs font-semibold theme-text-sub hover:border-emerald-500/50 transition cursor-pointer flex items-center gap-1.5 min-h-[36px]">
+                <span>📱 Ébren:</span>
+                <strong id="wakeLockState" class="theme-text-muted">KI</strong>
+              </button>
+              <button type="button" id="printRecipeBtn" title="Recept nyomtatása" class="px-2.5 py-1.5 rounded-xl theme-card border text-xs font-semibold theme-text-sub hover:border-amberbrand-500/50 transition cursor-pointer min-h-[36px]">
+                🖨️
+              </button>
+            </div>
+          </div>
+
+          <!-- Konyhai Időzítők -->
+          <div class="no-print mt-4 pt-4 border-t border-stone-200/80 dark:border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberbrand-400">⏱️ KONYHAI IDŐZÍTŐK</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input type="text" id="customTimerLabel" aria-label="Időzítő címke" placeholder="Címke (pl. Sütő)" class="w-24 sm:w-32 px-2.5 py-1.5 rounded-lg theme-card border text-xs theme-text-main placeholder-stone-400 focus:outline-none focus:border-amberbrand-500 min-h-[34px]" />
+                <input type="number" id="customTimerMin" value="10" min="1" max="300" aria-label="Perc" class="w-14 px-2 py-1.5 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center focus:outline-none focus:border-amberbrand-500 min-h-[34px]" />
+                <span class="text-xs theme-text-muted">perc</span>
+                <button type="button" id="addCustomTimerBtn" class="px-3 py-1.5 rounded-lg bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-xs cursor-pointer transition min-h-[34px]">+ Indít</button>
+              </div>
+            </div>
+            <div id="detectedTimerChips" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="activeTimersList" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <div id="detectedTimerChips" class="flex flex-wrap items-center gap-1.5"></div>
-        <div id="activeTimersList" class="flex flex-wrap gap-2"></div>
-      </div>
+        <!-- Recept törzs -->
+        <div class="p-5 sm:p-7 space-y-6">
+          <p id="vDesc" class="text-sm sm:text-base theme-text-sub leading-relaxed italic"></p>
 
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
-        <p id="vDesc" class="text-sm text-gray-300 leading-relaxed"></p>
+          <!-- Főzési haladásjelző sáv -->
+          <div class="no-print space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono uppercase tracking-wider theme-text-muted font-semibold">Főzési haladás</span>
+              <span id="progressLabel" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0 / 0 lépés</span>
+            </div>
+            <div class="w-full h-2 rounded-full theme-elevated overflow-hidden">
+              <div id="progressBarFill" class="h-full bg-emeraldbrand-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
 
-        <div>
-          <h3 class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-bold mb-2.5">
-            HOZZÁVALÓK (KATTINTS A PIPÁLÁSHOZ)
-          </h3>
-          <ul id="vIngList" class="space-y-2"></ul>
-        </div>
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-wider text-amberbrand-400 font-bold mb-3">
+              HOZZÁVALÓK (KATTINTS A PIPÁLÁSHOZ)
+            </h3>
+            <ul id="vIngList" class="space-y-2"></ul>
+          </div>
 
-        <div>
-          <h3 class="font-mono text-xs uppercase tracking-wider text-emeraldbrand-400 font-bold mb-2.5">
-            ELKÉSZÍTÉS LÉPÉSEI (KATTINTS A KÉSZ LÉPÉSEKHEZ)
-          </h3>
-          <ol id="vStepList" class="space-y-2.5"></ol>
-        </div>
+          <div>
+            <h3 class="font-mono text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold mb-3">
+              ELKÉSZÍTÉS LÉPÉSEI (KATTINTS A KÉSZ LÉPÉSEKHEZ)
+            </h3>
+            <ol id="vStepList" class="space-y-2.5"></ol>
+          </div>
 
-        <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" id="deleteRecipeBtn" class="px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold transition cursor-pointer">
-            Törlés
-          </button>
-          <button type="button" id="editRecipeBtn" class="px-4 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer">
-            Szerkesztés
-          </button>
+          <!-- Alsó műveletek -->
+          <div class="no-print pt-5 border-t border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 pb-4">
+            <button type="button" id="duplicateRecipeBtn" class="px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-main hover:border-amberbrand-500/50 transition cursor-pointer min-h-[42px]">
+              📋 Saját verzió mentése
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="deleteRecipeBtn" class="px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-700 dark:text-red-300 text-xs font-bold transition cursor-pointer min-h-[42px]">
+                Törlés
+              </button>
+              <button type="button" id="editRecipeBtn" class="px-4 py-2.5 rounded-xl theme-elevated hover:border-amberbrand-500/50 border theme-text-main text-xs font-bold transition cursor-pointer min-h-[42px]">
+                Szerkesztés
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: ÚJ / SZERKESZTÉS ŰRLAP + OKOS SZÖVEG-BEILLESZTŐ -->
-  <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="w-full max-w-2xl rounded-3xl bg-studio-card border border-white/15 shadow-2xl p-6 sm:p-8 my-auto max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-        <h2 id="formModalTitle" class="text-xl sm:text-2xl font-extrabold text-white">Új családi recept</h2>
-        <button type="button" id="closeFormModal" class="w-9 h-9 rounded-xl bg-studio-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ÚJ / SZERKESZTÉS ŰRLAP + INTELLIGENS RECEPT-FELISMERŐ        -->
+  <!-- ===================================================================== -->
+  <div id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="w-full max-w-2xl rounded-t-3xl sm:rounded-3xl theme-card border shadow-2xl p-5 sm:p-8 h-[94dvh] sm:h-auto sm:max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-white/10 mb-5">
+        <h2 id="formModalTitle" class="font-serif text-2xl font-bold theme-text-main">Új családi recept</h2>
+        <button type="button" id="closeFormModal" aria-label="Űrlap bezárása" class="w-10 h-10 rounded-xl theme-elevated border theme-text-main font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <div id="smartTextBox" class="mb-5 p-4 rounded-2xl bg-studio-elevated/90 border border-amberbrand-500/30 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-xs font-bold text-amberbrand-400">📋 OKOS SZÖVEG-BEILLESZTŐ (GYORS FELVITEL)</span>
-          <span class="text-[11px] text-gray-400">100% helyi, hiba nélkül</span>
-        </div>
-        <textarea id="importRawText" rows="4" placeholder="Másold ide a recept teljes szövegét (bármilyen weboldalról, jegyzetből vagy üzenetből)..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500"></textarea>
+      <!-- INTELLIGENS RECEPT-FELISMERŐ -->
+      <div id="smartTextBox" class="mb-5 p-4 rounded-2xl theme-elevated border border-amberbrand-500/35 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-gray-400">Mértékegységek (g, dkg, ml, ek, tk, db) és szakaszok alapján szétválogatja a sorokat.</span>
-          <button type="button" id="parseTextBtn" class="px-4 py-2 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs font-bold whitespace-nowrap transition cursor-pointer">
-            Szétválogatás az űrlapba
+          <span class="font-mono text-xs font-bold text-amberbrand-400">🧠 INTELLIGENS RECEPT-FELISMERŐ</span>
+          <span class="text-[11px] theme-text-muted">Felismeri a címet, időt, adagot, kategóriát és lépéseket</span>
+        </div>
+        <textarea id="importRawText" rows="4" aria-label="Nyers receptszöveg" placeholder="Dobj be ide bármilyen receptszöveget (akár ömlesztve vagy weboldalról másolva)..." class="w-full px-3.5 py-2.5 rounded-xl theme-card border text-xs sm:text-sm theme-text-main placeholder-stone-400 focus:outline-none focus:border-amberbrand-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="pasteClipboardBtn" class="px-3.5 py-2.5 rounded-xl theme-card border text-xs font-semibold theme-text-sub hover:theme-text-main transition cursor-pointer min-h-[40px]">
+            📋 Beillesztés vágólapról
+          </button>
+          <button type="button" id="parseTextBtn" class="px-4 py-2.5 rounded-xl bg-emeraldbrand-500 hover:bg-emeraldbrand-400 text-slate-950 text-xs font-bold whitespace-nowrap transition cursor-pointer min-h-[40px]">
+            ✨ Felismerés és kitöltés
           </button>
         </div>
-        <div id="importStatus" class="hidden text-xs px-3 py-2 rounded-xl bg-studio-bg border border-white/10 text-gray-300"></div>
+        <div id="importStatus" role="status" class="hidden text-xs px-3 py-2 rounded-xl theme-card border theme-text-sub"></div>
       </div>
 
       <form id="recipeForm" class="space-y-4">
@@ -530,12 +770,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="fTitle" class="block text-xs font-semibold text-gray-300 mb-1.5">Recept neve *</label>
-            <input type="text" id="fTitle" required placeholder="pl. Bálint-féle 48h Nápolyi Pizza" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+            <label for="fTitle" class="block text-xs font-semibold theme-text-sub mb-1.5">Recept neve *</label>
+            <input type="text" id="fTitle" required placeholder="pl. Bálint-féle 48h Nápolyi Pizza" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
           </div>
           <div>
-            <label for="fCategory" class="block text-xs font-semibold text-gray-300 mb-1.5">Kategória</label>
-            <select id="fCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500">
+            <label for="fCategory" class="block text-xs font-semibold theme-text-sub mb-1.5">Kategória</label>
+            <select id="fCategory" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]">
               <option value="Pizza & Tészta">Pizza & Tészta</option>
               <option value="Főétel">Főétel</option>
               <option value="Leves">Leves</option>
@@ -548,50 +788,77 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="fTime" class="block text-xs font-semibold text-gray-300 mb-1.5">Elkészítési idő</label>
-            <input type="text" id="fTime" placeholder="pl. 25 perc" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+            <label for="fTime" class="block text-xs font-semibold theme-text-sub mb-1.5">Elkészítési idő</label>
+            <input type="text" id="fTime" placeholder="pl. 25 perc" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
           </div>
           <div>
-            <label for="fServings" class="block text-xs font-semibold text-gray-300 mb-1.5">Alap adag (fő / db)</label>
-            <input type="number" id="fServings" value="4" min="1" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+            <label for="fServings" class="block text-xs font-semibold theme-text-sub mb-1.5">Alap adag (fő / db)</label>
+            <input type="number" id="fServings" value="4" min="1" max="50" class="w-full px-3.5 py-3 rounded-xl theme-elevated border font-mono text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="fDesc" class="block text-xs font-semibold text-gray-300 mb-1.5">Rövid leírás / megjegyzés</label>
-            <input type="text" id="fDesc" placeholder="pl. Ropogós szél, 250 fokos sütőben pizzakövön" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500" />
+            <label for="fDesc" class="block text-xs font-semibold theme-text-sub mb-1.5">Rövid leírás / megjegyzés</label>
+            <input type="text" id="fDesc" placeholder="pl. Ropogós szél, 250 fokos sütőben" class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
           </div>
           <div>
-            <label for="fSourceUrl" class="block text-xs font-semibold text-gray-300 mb-1.5">Forráslink (opcionális)</label>
-            <input type="url" id="fSourceUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amberbrand-500" />
+            <label for="fSourceUrl" class="block text-xs font-semibold theme-text-sub mb-1.5">Forráslink (opcionális)</label>
+            <input type="url" id="fSourceUrl" placeholder="https://..." class="w-full px-3.5 py-3 rounded-xl theme-elevated border text-sm theme-text-main placeholder-stone-400 focus:outline-none focus:border-amberbrand-500 min-h-[46px]" />
+          </div>
+        </div>
+
+        <!-- Alkalom / szezon címkék választó -->
+        <div>
+          <span class="block text-xs font-semibold theme-text-sub mb-2">Alkalom / szezon címkék (opcionális)</span>
+          <div class="flex flex-wrap gap-2" id="fTagsGroup">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub cursor-pointer select-none">
+              <input type="checkbox" value="Hétvégi" class="f-tag-chk accent-amberbrand-500" />
+              <span>#Hétvégi</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub cursor-pointer select-none">
+              <input type="checkbox" value="Vendégváró" class="f-tag-chk accent-amberbrand-500" />
+              <span>#Vendégváró</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub cursor-pointer select-none">
+              <input type="checkbox" value="Karácsony" class="f-tag-chk accent-amberbrand-500" />
+              <span>#Karácsony</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub cursor-pointer select-none">
+              <input type="checkbox" value="Bogrács" class="f-tag-chk accent-amberbrand-500" />
+              <span>#Bogrács</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl theme-elevated border text-xs theme-text-sub cursor-pointer select-none">
+              <input type="checkbox" value="Fitt" class="f-tag-chk accent-amberbrand-500" />
+              <span>#Fitt</span>
+            </label>
           </div>
         </div>
 
         <div>
-          <label for="fIngredients" class="block text-xs font-semibold text-gray-300 mb-1.5">Hozzávalók (soronként egy, szám + mértékegység elöl, pl.: 500 g BL00 liszt) *</label>
-          <textarea id="fIngredients" rows="5" required placeholder="500 g pizzaliszt&#10;335 ml hideg víz&#10;13 g só&#10;1 g friss élesztő" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 font-mono text-xs sm:text-sm text-white focus:outline-none focus:border-amberbrand-500"></textarea>
+          <label for="fIngredients" class="block text-xs font-semibold theme-text-sub mb-1.5">Hozzávalók (soronként egy, szám + mértékegység elöl) *</label>
+          <textarea id="fIngredients" rows="5" required placeholder="500 g pizzaliszt&#10;335 ml hideg víz&#10;13 g só&#10;1 g friss élesztő" class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border font-mono text-xs sm:text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
         </div>
 
         <div>
-          <label for="fSteps" class="block text-xs font-semibold text-gray-300 mb-1.5">Elkészítés lépései (soronként egy lépés) *</label>
-          <textarea id="fSteps" rows="5" required placeholder="Keverd össze a lisztet és a vizet, pihentesd 30 percet.&#10;Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-elevated border border-white/10 text-sm text-white focus:outline-none focus:border-amberbrand-500"></textarea>
+          <label for="fSteps" class="block text-xs font-semibold theme-text-sub mb-1.5">Elkészítés lépései (soronként egy lépés) *</label>
+          <textarea id="fSteps" rows="5" required placeholder="Keverd össze a lisztet és a vizet, pihentesd 30 percet.&#10;Add hozzá az élesztőt és a sót, dagaszd simára." class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-main focus:outline-none focus:border-amberbrand-500"></textarea>
         </div>
 
-        <label class="flex items-center gap-2.5 text-xs sm:text-sm text-gray-200 cursor-pointer select-none">
+        <label class="flex items-center gap-2.5 text-xs sm:text-sm theme-text-main cursor-pointer select-none min-h-[40px]">
           <input type="checkbox" id="fFavorite" class="w-4 h-4 accent-amberbrand-500 cursor-pointer" />
           <span>❤️ Felvétel a családi kedvencek közé</span>
         </label>
 
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" id="cancelFormBtn" class="px-4 py-2.5 rounded-xl bg-studio-elevated text-gray-300 text-xs sm:text-sm font-semibold cursor-pointer">Mégse</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer">Mentés</button>
+        <div class="flex justify-end gap-2.5 pt-2 pb-4 sm:pb-0">
+          <button type="button" id="cancelFormBtn" class="px-4 py-3 rounded-xl theme-elevated border theme-text-sub text-xs sm:text-sm font-semibold cursor-pointer min-h-[44px]">Mégse</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer min-h-[44px]">Mentés</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Ha a fő script nem tud betöltődni, ez jelzi a hibát a belépőképernyőn -->
+  <!-- Hibajelző, ha a fő script nem tud betöltődni -->
   <script>
     window.addEventListener("error", function (e) {
       var box = document.getElementById("authError");
@@ -602,7 +869,7 @@
     });
   </script>
 
-  <!-- FIREBASE AUTH + FIRESTORE + TIMERS + SMART TEXT PARSER + CALCULATORS -->
+  <!-- FIREBASE AUTH + FIRESTORE + EDITORIAL UI + TIMERS + PARSER + CALCULATORS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -623,6 +890,33 @@
       query,
       orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // THEME ENGINE (ESZPRESSZÓ SÖTÉT / VAJKRÉM VILÁGOS MÓD)
+    // =========================================================================
+    const htmlRoot = document.documentElement;
+    const metaTheme = document.getElementById("metaThemeColor");
+
+    function applyTheme(mode) {
+      const isDark = mode === "dark";
+      htmlRoot.classList.toggle("dark", isDark);
+      localStorage.setItem("konyhalab_theme", mode);
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#11100f" : "#faf6f0");
+      document.querySelectorAll(".theme-icon").forEach((el) => {
+        el.textContent = isDark ? "☀️" : "🌙";
+      });
+      document.querySelectorAll(".theme-label").forEach((el) => {
+        el.textContent = isDark ? "Vajkrém mód" : "Eszpresszó mód";
+      });
+    }
+
+    applyTheme(localStorage.getItem("konyhalab_theme") || "dark");
+
+    document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(htmlRoot.classList.contains("dark") ? "light" : "dark");
+      });
+    });
 
     // =========================================================================
     // SAJÁT FIREBASE KONFIGURÁCIÓ (konyhalab-b0719)
@@ -652,6 +946,7 @@
 
     let recipes = [];
     let activeCategory = "Összes";
+    let activeTag = "";
     let onlyFavorites = false;
     let onlyQuick = false;
     let currentRecipe = null;
@@ -659,8 +954,8 @@
     let unsubscribeRecipes = null;
     let deletePending = false;
     let wakeLockSentinel = null;
+    let isLargeText = false;
 
-    // Kitchen Timers state
     let timers = [];
     let timerInterval = null;
 
@@ -673,8 +968,8 @@
       const dot = document.getElementById("toastDot");
       document.getElementById("toastText").textContent = message;
       dot.className = isWarning
-        ? "w-2 h-2 rounded-full bg-amberbrand-500"
-        : "w-2 h-2 rounded-full bg-emeraldbrand-500";
+        ? "w-2.5 h-2.5 rounded-full bg-amberbrand-500 shrink-0"
+        : "w-2.5 h-2.5 rounded-full bg-emeraldbrand-500 shrink-0";
       box.classList.remove("opacity-0", "translate-y-3");
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => {
@@ -813,7 +1108,6 @@
       );
     }
 
-    // Parse time text into minutes to power the "Gyors (≤ 30 perc)" filter
     function parseMinutesFromTime(timeStr) {
       if (!timeStr) return null;
       const lower = String(timeStr).toLowerCase();
@@ -861,34 +1155,48 @@
     }
 
     function updateModalFavIcon() {
-      const btn = document.getElementById("modalFavBtn");
-      if (!btn || !currentRecipe) return;
-      btn.textContent = currentRecipe.favorite ? "❤️" : "🤍";
+      const icon = currentRecipe && currentRecipe.favorite ? "❤️" : "🤍";
+      const b1 = document.getElementById("modalFavBtn");
+      const b2 = document.getElementById("stickyFavBtn");
+      if (b1) b1.textContent = icon;
+      if (b2) b2.textContent = icon;
+    }
+
+    function getFilteredRecipes() {
+      const rawTerm = document.getElementById("searchInput").value.toLowerCase().trim();
+      const tokens = rawTerm ? rawTerm.split(/[\s,]+/).filter(Boolean) : [];
+
+      return recipes.filter((r) => {
+        const matchCat = activeCategory === "Összes" || r.category === activeCategory;
+        const matchTag = !activeTag || (Array.isArray(r.tags) && r.tags.includes(activeTag));
+        const matchFav = !onlyFavorites || Boolean(r.favorite);
+        const matchQuick = !onlyQuick || isQuickRecipe(r);
+        if (!matchCat || !matchTag || !matchFav || !matchQuick) return false;
+
+        if (tokens.length === 0) return true;
+        const haystack = [
+          r.title || "",
+          r.desc || "",
+          r.author || "",
+          r.category || "",
+          ...(r.tags || []),
+          ...(r.ingredients || [])
+        ].join(" ").toLowerCase();
+
+        return tokens.every((tok) => haystack.includes(tok));
+      });
     }
 
     function renderRecipes() {
       const grid = document.getElementById("recipeGrid");
-      const term = document.getElementById("searchInput").value.toLowerCase().trim();
-
-      const filtered = recipes.filter((r) => {
-        const matchCat = activeCategory === "Összes" || r.category === activeCategory;
-        const matchFav = !onlyFavorites || Boolean(r.favorite);
-        const matchQuick = !onlyQuick || isQuickRecipe(r);
-        const matchSearch =
-          !term ||
-          (r.title || "").toLowerCase().includes(term) ||
-          (r.desc || "").toLowerCase().includes(term) ||
-          (r.author || "").toLowerCase().includes(term) ||
-          (r.ingredients || []).some((i) => i.toLowerCase().includes(term));
-        return matchCat && matchFav && matchQuick && matchSearch;
-      });
+      const filtered = getFilteredRecipes();
 
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full rounded-2xl bg-studio-card border border-white/10 p-10 text-center space-y-2">
+          <div class="col-span-full rounded-3xl theme-card border p-10 text-center space-y-2">
             <div class="text-2xl">🍳</div>
-            <p class="text-sm text-gray-300 font-medium">Nincs találat a kiválasztott szűrőkkel.</p>
-            <p class="text-xs text-gray-400">Próbáld kikapcsolni a szűrőket, vagy kattints az <strong class="text-amberbrand-400">„+ Új recept felvétele”</strong> gombra!</p>
+            <p class="text-sm theme-text-main font-medium">Nincs találat a kiválasztott szűrőkkel.</p>
+            <p class="text-xs theme-text-muted">Próbáld kikapcsolni a szűrőket, vagy kattints az <strong class="text-amberbrand-400">„+ Új recept”</strong> gombra!</p>
           </div>
         `;
         return;
@@ -897,24 +1205,25 @@
       grid.innerHTML = filtered
         .map(
           (r) => `
-          <article class="recipe-card rounded-2xl bg-studio-card border border-white/10 hover:border-amberbrand-500/50 p-5 flex flex-col justify-between gap-4 cursor-pointer transition shadow-md hover:-translate-y-0.5" data-id="${escapeHtml(r.id)}">
+          <article tabindex="0" role="button" aria-label="Recept megnyitása: ${escapeHtml(r.title)}" class="recipe-card rounded-3xl theme-card border hover:border-amberbrand-500/50 p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer hover:-translate-y-0.5" data-id="${escapeHtml(r.id)}">
             <div>
-              <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <div class="flex items-center justify-between gap-2 text-xs mb-3">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amberbrand-500/15 text-amberbrand-400 font-semibold">${escapeHtml(r.category || "Egyéb")}</span>
-                  ${isQuickRecipe(r) ? `<span class="px-2 py-0.5 rounded-md bg-emeraldbrand-500/15 text-emeraldbrand-400 font-mono text-[11px] font-semibold">⚡ ≤30p</span>` : ""}
+                  <span class="px-2.5 py-0.5 rounded-lg bg-amberbrand-500/15 text-amberbrand-400 font-semibold">${escapeHtml(r.category || "Egyéb")}</span>
+                  ${isQuickRecipe(r) ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono text-[11px] font-semibold">⚡ ≤30p</span>` : ""}
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="font-mono text-gray-400">${escapeHtml(r.time || "")}</span>
-                  <button type="button" data-fav-id="${escapeHtml(r.id)}" aria-label="Kedvenc" class="card-fav-btn text-sm hover:scale-110 transition cursor-pointer">${r.favorite ? "❤️" : "🤍"}</button>
+                  <span class="font-mono theme-text-muted">${escapeHtml(r.time || "")}</span>
+                  <button type="button" data-fav-id="${escapeHtml(r.id)}" aria-label="Kedvenc" class="card-fav-btn text-base p-1 hover:scale-110 transition cursor-pointer">${r.favorite ? "❤️" : "🤍"}</button>
                 </div>
               </div>
-              <h3 class="text-lg font-bold text-white leading-snug mb-1.5">${escapeHtml(r.title)}</h3>
-              <p class="text-xs sm:text-sm text-gray-400 line-clamp-2 leading-relaxed">${escapeHtml(r.desc || "Családi recept")}</p>
+              <h3 class="font-serif text-xl font-bold theme-text-main leading-snug mb-1.5">${escapeHtml(r.title)}</h3>
+              <p class="text-xs sm:text-sm theme-text-muted line-clamp-2 leading-relaxed">${escapeHtml(r.desc || "Családi recept")}</p>
+              ${Array.isArray(r.tags) && r.tags.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${r.tags.map((tg) => `<span class="text-[11px] px-2 py-0.5 rounded-md theme-elevated theme-text-muted">#${escapeHtml(tg)}</span>`).join("")}</div>` : ""}
             </div>
-            <div class="flex items-center justify-between text-xs text-gray-400 border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between text-xs theme-text-muted border-t border-stone-200/80 dark:border-white/10 pt-3">
               <span>${(r.ingredients || []).length} hozzávaló • ${escapeHtml(String(r.servings || 4))} adag</span>
-              <span class="font-mono text-gray-300">👤 ${escapeHtml(r.author || "Család")}</span>
+              <span class="font-mono theme-text-sub">👤 ${escapeHtml(r.author || "Család")}</span>
             </div>
           </article>
         `
@@ -922,9 +1231,16 @@
         .join("");
 
       grid.querySelectorAll(".recipe-card").forEach((card) => {
-        card.addEventListener("click", () => {
+        const openHandler = () => {
           const found = recipes.find((item) => item.id === card.dataset.id);
           if (found) openViewModal(found);
+        };
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
         });
       });
 
@@ -933,16 +1249,47 @@
       });
     }
 
+    // 🎲 Mit főzzünk ma?
+    document.getElementById("randomRecipeBtn").addEventListener("click", () => {
+      const pool = getFilteredRecipes();
+      if (pool.length === 0) {
+        showToast("Nincs recept a jelenlegi szűrőkkel!", true);
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openViewModal(pick);
+      showToast(`🎲 Mai tipp: ${pick.title}`);
+    });
+
+    // 💾 JSON biztonsági mentés
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      if (recipes.length === 0) {
+        showToast("Még nincs menthető recept.", true);
+        return;
+      }
+      const dataStr = JSON.stringify(recipes, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `konyhalab-mentes-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`💾 ${recipes.length} recept elmentve JSON fájlba!`);
+    });
+
     // -------------------------------------------------------------------------
-    // KONYHAI IDŐZÍTŐK (AUTO-DETECT + CUSTOM + BEEP ALARM)
+    // KONYHAI IDŐZÍTŐK
     // -------------------------------------------------------------------------
     function playTimerBeep() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = [880, 1174.66, 880];
-        notes.forEach((freq, i) => {
+        [880, 1174.66, 880].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
@@ -1022,11 +1369,11 @@
         wrap.innerHTML = timers
           .map(
             (t) => `
-            <div data-tid="${t.id}" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border ${t.done ? "bg-amberbrand-500/20 border-amberbrand-500 text-amberbrand-300" : "bg-studio-elevated border-white/15 text-white"}">
+            <div data-tid="${t.id}" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border ${t.done ? "bg-amberbrand-500/20 border-amberbrand-500 text-amberbrand-400" : "theme-card theme-text-main"}">
               <span class="text-xs font-semibold">${escapeHtml(t.label)}:</span>
-              <span class="tmr-clock font-mono text-xs sm:text-sm font-bold ${t.done ? "text-amberbrand-300" : "text-emeraldbrand-400"}">${t.done ? "KÉSZ!" : formatCountdown(t.remainingSec)}</span>
-              <button type="button" data-t-toggle="${t.id}" class="px-1.5 py-0.5 rounded bg-studio-bg text-[11px] font-bold hover:text-amberbrand-400 cursor-pointer">${t.running ? "⏸" : "▶"}</button>
-              <button type="button" data-t-del="${t.id}" class="px-1.5 py-0.5 rounded bg-studio-bg text-[11px] text-gray-400 hover:text-red-300 cursor-pointer">✕</button>
+              <span class="tmr-clock font-mono text-xs sm:text-sm font-bold ${t.done ? "text-amberbrand-400" : "text-emerald-600 dark:text-emerald-400"}">${t.done ? "KÉSZ!" : formatCountdown(t.remainingSec)}</span>
+              <button type="button" data-t-toggle="${t.id}" aria-label="Szünet vagy folytatás" class="px-1.5 py-0.5 rounded theme-elevated text-[11px] font-bold hover:text-amberbrand-400 cursor-pointer">${t.running ? "⏸" : "▶"}</button>
+              <button type="button" data-t-del="${t.id}" aria-label="Időzítő törlése" class="px-1.5 py-0.5 rounded theme-elevated text-[11px] theme-text-muted hover:text-red-500 cursor-pointer">✕</button>
             </div>
           `
           )
@@ -1042,7 +1389,6 @@
               t.endAt = Date.now() + 60000;
               t.running = true;
             } else if (t.running) {
-              // JAVÍTVA: korábban a "now" változó nem létezett itt (ReferenceError)
               t.remainingSec = Math.max(1, Math.ceil((t.endAt - Date.now()) / 1000));
               t.running = false;
             } else {
@@ -1073,30 +1419,27 @@
       const corpus = [recipe.time || "", ...(recipe.steps || [])].join(" ");
       const foundMinutes = new Set();
 
-      const minMatches = corpus.matchAll(/(\d+)\s*(?:perc|perces|percig)/gi);
-      for (const m of minMatches) {
+      for (const m of corpus.matchAll(/(\d+)\s*(?:perc|perces|percig)/gi)) {
         const val = Number(m[1]);
         if (val > 0 && val <= 240) foundMinutes.add(val);
       }
-
-      const hrMatches = corpus.matchAll(/(\d+)\s*(?:óra|ora|órás|oras)/gi);
-      for (const m of hrMatches) {
+      for (const m of corpus.matchAll(/(\d+)\s*(?:óra|ora|órás|oras)/gi)) {
         const val = Number(m[1]) * 60;
         if (val > 0 && val <= 480) foundMinutes.add(val);
       }
 
       const list = Array.from(foundMinutes).slice(0, 5);
       if (list.length === 0) {
-        chipWrap.innerHTML = `<span class="text-[11px] text-gray-500">Gyorsindítás: adj meg perceket fent vagy kattints egy lépésre.</span>`;
+        chipWrap.innerHTML = `<span class="text-[11px] theme-text-muted">Gyorsindítás: adj meg perceket fent.</span>`;
         return;
       }
 
       chipWrap.innerHTML =
-        `<span class="text-[11px] text-gray-400 mr-1">Receptből kiemelt idők:</span>` +
+        `<span class="text-[11px] theme-text-muted mr-1">Receptből kiemelt idők:</span>` +
         list
           .map(
             (min) =>
-              `<button type="button" data-quick-min="${min}" class="quick-tmr-chip px-2.5 py-1 rounded-lg bg-studio-elevated hover:bg-amberbrand-500/20 border border-white/10 hover:border-amberbrand-500/50 font-mono text-[11px] font-semibold text-amberbrand-300 transition cursor-pointer">▶ ${min} perc</button>`
+              `<button type="button" data-quick-min="${min}" class="quick-tmr-chip px-2.5 py-1 rounded-lg theme-card hover:bg-amberbrand-500/20 border hover:border-amberbrand-500/50 font-mono text-[11px] font-semibold text-amberbrand-400 transition cursor-pointer">▶ ${min} perc</button>`
           )
           .join("");
 
@@ -1116,10 +1459,38 @@
     });
 
     // -------------------------------------------------------------------------
-    // RECEPT MEGTEKINTŐ & FŐZŐMÓD
+    // RECEPT MEGTEKINTŐ + UGRÁLÁSMENTES STICKY SÁV + HALADÁSJELZŐ
     // -------------------------------------------------------------------------
     const viewModal = document.getElementById("viewModal");
+    const viewModalDialog = document.getElementById("viewModalDialog");
     const formModal = document.getElementById("formModal");
+    const viewScrollArea = document.getElementById("viewScrollArea");
+    const viewStickyBar = document.getElementById("viewStickyBar");
+    const viewTopSentinel = document.getElementById("viewTopSentinel");
+
+    // IntersectionObserver: ha a felső sentinel kimegy a képből, becsúszik a kompakt sáv (nulla ugrálás!)
+    const stickyObserver = new IntersectionObserver(
+      (entries) => {
+        const isTopVisible = entries[0].isIntersecting;
+        viewStickyBar.classList.toggle("is-visible", !isTopVisible);
+      },
+      { root: viewScrollArea, threshold: 0, rootMargin: "-90px 0px 0px 0px" }
+    );
+    stickyObserver.observe(viewTopSentinel);
+
+    document.getElementById("stickyBackTopBtn").addEventListener("click", () => {
+      viewScrollArea.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function updateCookingProgress() {
+      const rows = document.querySelectorAll("#vStepList .step-row");
+      const total = rows.length;
+      const done = document.querySelectorAll("#vStepList .step-row.step-done").length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+      document.getElementById("progressLabel").textContent = `${done} / ${total} lépés (${pct}%)`;
+      document.getElementById("stickyProgressText").textContent = `${pct}%`;
+    }
 
     function closeViewModalHandler() {
       releaseWakeLock();
@@ -1130,12 +1501,20 @@
       currentRecipe = recipe;
       currentScale = 1;
       deletePending = false;
+      viewScrollArea.scrollTop = 0;
+      viewStickyBar.classList.remove("is-visible");
       document.getElementById("deleteRecipeBtn").textContent = "Törlés";
 
       document.getElementById("vCat").textContent = recipe.category || "Egyéb";
       document.getElementById("vTitle").textContent = recipe.title;
+      document.getElementById("vStickyTitle").textContent = recipe.title;
       document.getElementById("vAuthor").textContent = `Feltöltötte: ${recipe.author || "Család"} • Idő: ${recipe.time || "-"} • Alap: ${recipe.servings || 4} adag`;
       document.getElementById("vDesc").textContent = recipe.desc || "";
+
+      const tagsWrap = document.getElementById("vTagsWrap");
+      tagsWrap.innerHTML = (Array.isArray(recipe.tags) ? recipe.tags : [])
+        .map((tg) => `<span class="px-2.5 py-0.5 rounded-full theme-card border text-[11px] theme-text-muted">#${escapeHtml(tg)}</span>`)
+        .join("");
 
       const srcLink = document.getElementById("vSourceLink");
       if (recipe.sourceUrl && /^https?:\/\//i.test(recipe.sourceUrl.trim())) {
@@ -1155,8 +1534,8 @@
       stepList.innerHTML = (recipe.steps || [])
         .map(
           (s, idx) => `
-          <li class="step-row p-3.5 rounded-xl bg-studio-elevated border border-white/10 hover:border-emeraldbrand-500/40 text-sm text-gray-100 leading-relaxed cursor-pointer transition flex items-start gap-3">
-            <span class="font-mono text-xs font-bold text-emeraldbrand-400 mt-0.5">${String(idx + 1).padStart(2, "0")}.</span>
+          <li tabindex="0" role="button" class="step-row p-3.5 sm:p-4 rounded-2xl theme-elevated border hover:border-emerald-500/40 text-sm theme-text-main leading-relaxed cursor-pointer transition flex items-start gap-3">
+            <span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0">${String(idx + 1).padStart(2, "0")}.</span>
             <span class="step-text flex-1">${escapeHtml(s)}</span>
           </li>
         `
@@ -1164,25 +1543,50 @@
         .join("");
 
       stepList.querySelectorAll(".step-row").forEach((row) => {
-        row.addEventListener("click", () => {
+        const toggleStep = () => {
+          row.classList.toggle("step-done");
           row.classList.toggle("opacity-40");
           row.querySelector(".step-text").classList.toggle("line-through");
+          updateCookingProgress();
+        };
+        row.addEventListener("click", toggleStep);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleStep();
+          }
         });
       });
 
+      updateCookingProgress();
       viewModal.classList.remove("hidden");
     }
 
+    document.getElementById("largeTextBtn").addEventListener("click", (e) => {
+      isLargeText = !isLargeText;
+      viewModalDialog.classList.toggle("kitchen-large-mode", isLargeText);
+      e.currentTarget.className = isLargeText
+        ? "px-2.5 py-1.5 rounded-xl bg-amberbrand-500 text-slate-950 text-xs font-bold transition cursor-pointer min-h-[36px]"
+        : "px-2.5 py-1.5 rounded-xl theme-card border text-xs font-bold theme-text-sub hover:border-amberbrand-500/50 transition cursor-pointer min-h-[36px]";
+    });
+
+    document.getElementById("printRecipeBtn").addEventListener("click", () => {
+      window.print();
+    });
+
     document.getElementById("modalFavBtn").addEventListener("click", () => {
+      if (currentRecipe) toggleFavoriteRecipe(currentRecipe.id);
+    });
+    document.getElementById("stickyFavBtn").addEventListener("click", () => {
       if (currentRecipe) toggleFavoriteRecipe(currentRecipe.id);
     });
 
     function updateScaleButtons() {
       document.querySelectorAll(".scale-btn").forEach((b) => {
         if (Number(b.dataset.scale) === currentScale) {
-          b.className = "scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-amberbrand-500 text-slate-950 cursor-pointer";
+          b.className = "scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold bg-amberbrand-500 text-slate-950 cursor-pointer min-h-[34px]";
         } else {
-          b.className = "scale-btn px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-studio-bg text-gray-300 hover:text-white cursor-pointer";
+          b.className = "scale-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold theme-card border theme-text-sub hover:theme-text-main cursor-pointer min-h-[34px]";
         }
       });
     }
@@ -1197,8 +1601,8 @@
           });
           return `
             <li>
-              <label class="flex items-center gap-3 p-2.5 rounded-xl bg-studio-elevated border border-white/10 hover:border-amberbrand-500/40 text-sm text-gray-200 cursor-pointer transition">
-                <input type="checkbox" class="ing-chk w-4 h-4 accent-amberbrand-500 cursor-pointer" />
+              <label class="flex items-center gap-3 p-3 rounded-2xl theme-elevated border hover:border-amberbrand-500/40 text-sm theme-text-main cursor-pointer transition min-h-[44px]">
+                <input type="checkbox" class="ing-chk w-4 h-4 accent-amberbrand-500 cursor-pointer shrink-0" />
                 <span class="ing-txt">${escapeHtml(scaled)}</span>
               </label>
             </li>
@@ -1234,12 +1638,12 @@
         try {
           wakeLockSentinel = await navigator.wakeLock.request("screen");
           stateEl.textContent = "BE";
-          stateEl.className = "text-emeraldbrand-400";
+          stateEl.className = "text-emerald-600 dark:text-emerald-400";
           showToast("Képernyő ébrentartása bekapcsolva!");
           wakeLockSentinel.addEventListener("release", () => {
             wakeLockSentinel = null;
             stateEl.textContent = "KI";
-            stateEl.className = "text-gray-400";
+            stateEl.className = "theme-text-muted";
           });
         } catch (err) {
           showToast("A böngésző nem engedélyezte az ébrentartást.", true);
@@ -1257,142 +1661,225 @@
       const stateEl = document.getElementById("wakeLockState");
       if (stateEl) {
         stateEl.textContent = "KI";
-        stateEl.className = "text-gray-400";
+        stateEl.className = "theme-text-muted";
       }
     }
 
     document.getElementById("wakeLockBtn").addEventListener("click", toggleWakeLock);
 
     // -------------------------------------------------------------------------
-    // OKOS SZÖVEG-BEILLESZTŐ (100% HELYI, HIBA NÉLKÜL)
+    // INTELLIGENS RECEPT-FELISMERŐ
     // -------------------------------------------------------------------------
     const importStatus = document.getElementById("importStatus");
 
     function setImportStatus(msg, type = "info") {
       importStatus.textContent = msg;
-      importStatus.classList.remove("hidden", "text-emeraldbrand-400", "text-amberbrand-400", "text-red-300", "text-gray-300");
-      if (type === "success") importStatus.classList.add("text-emeraldbrand-400");
+      importStatus.classList.remove("hidden", "text-emerald-600", "dark:text-emerald-400", "text-amberbrand-400", "text-red-500");
+      if (type === "success") importStatus.classList.add("text-emerald-600", "dark:text-emerald-400");
       else if (type === "warn") importStatus.classList.add("text-amberbrand-400");
-      else if (type === "error") importStatus.classList.add("text-red-300");
-      else importStatus.classList.add("text-gray-300");
+      else if (type === "error") importStatus.classList.add("text-red-500");
     }
 
     function normalizeIngredientLine(line) {
-      let cleaned = String(line).replace(/^[-•*▪◦‣]\s*/, "").trim();
+      let cleaned = String(line).replace(/^[-•*▪◦‣✓✔]\s*/, "").trim();
       const fractions = { "½": "0.5", "¼": "0.25", "¾": "0.75", "⅓": "0.33", "⅔": "0.66", "⅛": "0.125" };
       cleaned = cleaned.replace(/^(\d+)\s*([½¼¾⅓⅔⅛])/, (_, whole, frac) => String(Number(whole) + Number(fractions[frac])));
       cleaned = cleaned.replace(/^([½¼¾⅓⅔⅛])/, (_, frac) => fractions[frac]);
+      const endAmount = cleaned.match(/^([a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰ\s\-]+?)\s+(\d+(?:[.,]\d+)?)\s*(g|gr|dkg|kg|ml|dl|l|ek|tk|kk|db|gerezd|fej|csomag)\b(.*)$/i);
+      if (endAmount) {
+        cleaned = `${endAmount[2]} ${endAmount[3]} ${endAmount[1].trim()}${endAmount[4]}`;
+      }
       return cleaned;
     }
 
-    function guessCategory(title) {
-      const text = String(title || "").toLowerCase();
-      if (/pizza|tészta|spagetti|lasagne|nokedli|gnocchi|penne|tagliatelle|pizzatészta/.test(text)) return "Pizza & Tészta";
-      if (/leves|krémleves|gulyás|húsleves|bableves|raguleves/.test(text)) return "Leves";
-      if (/torta|süti|sütemény|tiramisu|palacsinta|muffin|keksz|puding|desszert|fánk|brownie/.test(text)) return "Desszert";
-      if (/kenyér|kalács|pogácsa|kifli|zsemle|bagett|focaccia|ciabatta|lángos|péksütemény/.test(text)) return "Péksütemény";
-      if (/csirke|sertés|marha|pörkölt|sült|fasírt|rakott|hal|ragu|főétel|tokány/.test(text)) return "Főétel";
+    function guessCategory(fullText) {
+      const text = String(fullText || "").toLowerCase();
+      if (/pizza|tészta|spagetti|lasagne|nokedli|gnocchi|penne|tagliatelle|pizzatészta|bolognai|carbonara/.test(text)) return "Pizza & Tészta";
+      if (/leves|krémleves|gulyás|húsleves|bableves|raguleves|halászlé/.test(text)) return "Leves";
+      if (/torta|süti|sütemény|tiramisu|palacsinta|muffin|keksz|puding|desszert|fánk|brownie|piskóta|krémes/.test(text)) return "Desszert";
+      if (/kenyér|kalács|pogácsa|kifli|zsemle|bagett|focaccia|ciabatta|lángos|péksütemény|briós/.test(text)) return "Péksütemény";
+      if (/csirke|sertés|marha|pörkölt|sült|fasírt|rakott|hal|ragu|főétel|tokány|brassói|szelet/.test(text)) return "Főétel";
       return "Egyéb";
     }
+
+    document.getElementById("pasteClipboardBtn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById("importRawText").value = text;
+          document.getElementById("parseTextBtn").click();
+        } else {
+          setImportStatus("A vágólap üres. Másold ki a receptet, majd nyomj rá újra!", "warn");
+        }
+      } catch (_) {
+        setImportStatus("A böngésző nem engedte a vágólap olvasását — illeszd be kézzel (Ctrl+V / Hosszú érintés) a dobozba!", "warn");
+      }
+    });
 
     document.getElementById("parseTextBtn").addEventListener("click", () => {
       const raw = document.getElementById("importRawText").value.trim();
       if (!raw) {
-        setImportStatus("Előbb illessz be valamilyen receptszöveget!", "warn");
+        setImportStatus("Előbb írj vagy illessz be valamilyen receptszöveget!", "warn");
         return;
       }
 
-      // JAVÍTVA: a sortörés-felbontás helyes reguláris kifejezése
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const urlMatch = raw.match(/https?:\/\/[^\s)]+/i);
+      if (urlMatch && !document.getElementById("fSourceUrl").value.trim()) {
+        document.getElementById("fSourceUrl").value = urlMatch[0];
+      }
+
+      let detectedTime = "";
+      const timeMatch = raw.match(/\b(\d+(?:[.,]\d+)?\s*(?:óra|ora|órás|perc|perces|percig))\b/i);
+      if (timeMatch) detectedTime = timeMatch[1].replace(/percig|perces/i, "perc").replace(/órás/i, "óra");
+
+      let detectedServings = null;
+      const servMatch = raw.match(/\b(\d{1,2})\s*(?:főre|fő|adag|adagra|személyre|szelet|gombóc)\b/i);
+      if (servMatch) detectedServings = Number(servMatch[1]);
+
+      let preparedLines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (preparedLines.length <= 2 && raw.length > 60) {
+        preparedLines = raw
+          .replace(/(Hozzávalók|Alapanyagok|Elkészítés|Elkészítése|Lépések)\s*:?/gi, "\n$1:\n")
+          .split(/\n|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ0-9])/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+      }
+
       const ingredients = [];
       const steps = [];
+      const notes = [];
       let section = "auto";
       let detectedTitle = "";
-      let detectedTime = "";
 
-      const unitRegex = /^(\d+(?:[.,\/]\d+)?|[½¼¾⅓⅔⅛])\s*(g|gr|gramm|dkg|kg|ml|dl|l|liter|ek|evőkanál|tk|teáskanál|kk|kávéskanál|csipet|gerezd|fej|db|darab|csomag|cs\.|bögre|pohár|szelet|szál|ág|konzerv|doboz|üveg|cup|tbsp|tsp|oz|lb) /i;
+      const unitStartRegex = /^(\d+(?:[.,\/]\d+)?|[½¼¾⅓⅔⅛])\s*(g|gr|gramm|dkg|kg|ml|dl|l|liter|ek|evőkanál|tk|teáskanál|kk|kávéskanál|csipet|gerezd|fej|db|darab|csomag|cs\.|bögre|pohár|szelet|szál|ág|konzerv|doboz|üveg|cup|tbsp|tsp|oz|lb)\b/i;
+      const unitEndRegex = /\b(\d+(?:[.,]\d+)?)\s*(g|gr|dkg|kg|ml|dl|l|ek|tk|kk|db|gerezd|fej|csomag)\s*$/i;
+      const actionVerbRegex = /\b(keverd|keverjük|süsd|süssük|főzd|főzzük|vágd|vágjuk|pirítsd|pirítsuk|add hozzá|adjuk hozzá|dagaszd|dagasszuk|pihentesd|pihentessük|öntsd|öntsük|szórd|szórjuk|tálald|tálaljuk|melegítsd|forrald|turmixold|hámozd|reszeld|nyújtsd|formázz)\b/i;
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
+      for (let i = 0; i < preparedLines.length; i++) {
+        const line = preparedLines[i];
+        if (urlMatch && line === urlMatch[0]) continue;
         const lower = line.toLowerCase();
 
-        if (!detectedTime && /(?:elkészítési idő|idő|sütés|főzés)\s*:\s*(.+)/i.test(line)) {
-          detectedTime = line.replace(/^.*:\s*/, "").trim();
-          continue;
-        }
-
-        if (/^(hozzávalók|alapanyagok|ingredients)\s*:?$/i.test(lower)) {
+        if (/^(hozzávalók|alapanyagok|ingredients|kell hozzá)\s*:?$/i.test(lower)) {
           section = "ingredients";
           continue;
         }
-        if (/^(elkészítés|elkészítése|útmutató|lépések|instructions|directions|preparation)\s*:?$/i.test(lower)) {
+        if (/^(elkészítés|elkészítése|útmutató|lépések|instructions|directions|preparation|így készül)\s*:?$/i.test(lower)) {
+          section = "steps";
+          continue;
+        }
+        if (/^(hozzávalók|alapanyagok)\s*:/i.test(lower)) {
+          const rest = line.replace(/^[^:]+:\s*/, "");
+          rest.split(/,|;/).map((s) => s.trim()).filter(Boolean).forEach((item) => ingredients.push(normalizeIngredientLine(item)));
+          section = "ingredients";
+          continue;
+        }
+        if (/^(elkészítés|elkészítése|lépések)\s*:/i.test(lower)) {
+          const rest = line.replace(/^[^:]+:\s*/, "").trim();
+          if (rest) steps.push(rest);
           section = "steps";
           continue;
         }
 
-        if (i === 0 && line.length <= 80 && !unitRegex.test(line) && !document.getElementById("fTitle").value.trim()) {
-          detectedTitle = line.replace(/^#+\s*/, "");
+        if (!detectedTitle && i <= 1 && line.length <= 85 && !unitStartRegex.test(line) && !actionVerbRegex.test(line)) {
+          detectedTitle = line.replace(/^#+\s*/, "").replace(/:$/, "");
           continue;
         }
 
         if (section === "ingredients") {
-          ingredients.push(normalizeIngredientLine(line));
+          if (line.length > 65 && actionVerbRegex.test(line) && !unitStartRegex.test(line)) {
+            section = "steps";
+            steps.push(line.replace(/^\d+[\.\)]\s*/, "").trim());
+          } else {
+            ingredients.push(normalizeIngredientLine(line));
+          }
         } else if (section === "steps") {
           steps.push(line.replace(/^\d+[\.\)]\s*/, "").trim());
         } else {
-          if (unitRegex.test(line) || (line.length < 55 && / (só|bors|víz|olaj|liszt|cukor|tojás|élesztő|tej|vaj) /i.test(line) && !/[.!?]$/.test(line))) {
+          if (unitStartRegex.test(line) || unitEndRegex.test(line)) {
             ingredients.push(normalizeIngredientLine(line));
-          } else {
+          } else if (
+            line.length <= 48 &&
+            !actionVerbRegex.test(line) &&
+            !/[.!?]$/.test(line) &&
+            /\b(só|bors|víz|olaj|olívaolaj|liszt|cukor|porcukor|tojás|élesztő|tej|vaj|margarin|tejföl|tejszín|sajt|parmezán|fokhagyma|vöröshagyma|petrezselyem|oregánó|bazsalikom|fahéj|vanília)\b/i.test(line)
+          ) {
+            ingredients.push(normalizeIngredientLine(line));
+          } else if (/^\d+[\.\)]\s+/.test(line) || actionVerbRegex.test(line) || line.length > 45) {
             steps.push(line.replace(/^\d+[\.\)]\s*/, "").trim());
+          } else {
+            notes.push(line);
           }
         }
       }
 
-      if (detectedTitle) {
-        document.getElementById("fTitle").value = detectedTitle;
-        document.getElementById("fCategory").value = guessCategory(detectedTitle);
-      }
-      if (detectedTime && !document.getElementById("fTime").value.trim()) {
-        document.getElementById("fTime").value = detectedTime;
-      }
+      if (detectedTitle) document.getElementById("fTitle").value = detectedTitle;
+      document.getElementById("fCategory").value = guessCategory(`${detectedTitle} ${raw}`);
+      if (detectedTime && !document.getElementById("fTime").value.trim()) document.getElementById("fTime").value = detectedTime;
+      if (detectedServings) document.getElementById("fServings").value = detectedServings;
+      if (notes.length && !document.getElementById("fDesc").value.trim()) document.getElementById("fDesc").value = notes.join(" • ").slice(0, 220);
       if (ingredients.length) document.getElementById("fIngredients").value = ingredients.join("\n");
       if (steps.length) document.getElementById("fSteps").value = steps.join("\n");
 
-      setImportStatus(`Szétválogatva: ${ingredients.length} hozzávaló és ${steps.length} lépés. Ellenőrizd, majd mentsd el!`, "success");
-      showToast("Szöveg sikeresen szétválogatva!");
+      const parts = [];
+      if (detectedTitle) parts.push(`Cím: „${detectedTitle}”`);
+      parts.push(`${ingredients.length} hozzávaló`);
+      parts.push(`${steps.length} lépés`);
+      if (detectedTime) parts.push(`idő: ${detectedTime}`);
+      setImportStatus(`Kész! Felismerve: ${parts.join(" • ")}. Ellenőrizd, majd nyomj a Mentés gombra!`, "success");
+      showToast("Recept adatok intelligensen felismerve!");
     });
 
     // -------------------------------------------------------------------------
-    // ÚJ / SZERKESZTÉS / TÖRLÉS / ALAPRECEPTEK
+    // ÚJ / SZERKESZTÉS / DUPLIKÁLÁS / TÖRLÉS / ALAPRECEPTEK
     // -------------------------------------------------------------------------
+    function setFormTags(tagsArr) {
+      const set = new Set(Array.isArray(tagsArr) ? tagsArr : []);
+      document.querySelectorAll(".f-tag-chk").forEach((chk) => {
+        chk.checked = set.has(chk.value);
+      });
+    }
+
+    function getFormTags() {
+      return Array.from(document.querySelectorAll(".f-tag-chk:checked")).map((chk) => chk.value);
+    }
+
     document.getElementById("newRecipeBtn").addEventListener("click", () => {
       document.getElementById("formModalTitle").textContent = "Új családi recept";
       document.getElementById("recipeForm").reset();
       document.getElementById("fId").value = "";
       document.getElementById("fSourceUrl").value = "";
       document.getElementById("fFavorite").checked = false;
+      setFormTags([]);
       document.getElementById("importRawText").value = "";
       importStatus.classList.add("hidden");
       formModal.classList.remove("hidden");
     });
 
-    document.getElementById("editRecipeBtn").addEventListener("click", () => {
-      if (!currentRecipe) return;
-      const r = currentRecipe;
+    function openFormWithRecipe(r, isDuplicate = false) {
       closeViewModalHandler();
-      document.getElementById("formModalTitle").textContent = "Recept szerkesztése";
-      document.getElementById("fId").value = r.id;
-      document.getElementById("fTitle").value = r.title;
+      document.getElementById("formModalTitle").textContent = isDuplicate ? "Saját verzió mentése" : "Recept szerkesztése";
+      document.getElementById("fId").value = isDuplicate ? "" : r.id;
+      document.getElementById("fTitle").value = isDuplicate ? `${r.title} (saját verzió)` : r.title;
       document.getElementById("fCategory").value = r.category || "Egyéb";
       document.getElementById("fTime").value = r.time || "";
       document.getElementById("fServings").value = r.servings || 4;
       document.getElementById("fDesc").value = r.desc || "";
       document.getElementById("fSourceUrl").value = r.sourceUrl || "";
       document.getElementById("fFavorite").checked = Boolean(r.favorite);
+      setFormTags(r.tags || []);
       document.getElementById("fIngredients").value = (r.ingredients || []).join("\n");
       document.getElementById("fSteps").value = (r.steps || []).join("\n");
       importStatus.classList.add("hidden");
       formModal.classList.remove("hidden");
+    }
+
+    document.getElementById("editRecipeBtn").addEventListener("click", () => {
+      if (currentRecipe) openFormWithRecipe(currentRecipe, false);
+    });
+
+    document.getElementById("duplicateRecipeBtn").addEventListener("click", () => {
+      if (currentRecipe) openFormWithRecipe(currentRecipe, true);
     });
 
     document.getElementById("recipeForm").addEventListener("submit", async (e) => {
@@ -1410,6 +1897,7 @@
         desc: document.getElementById("fDesc").value.trim(),
         sourceUrl: document.getElementById("fSourceUrl").value.trim(),
         favorite: document.getElementById("fFavorite").checked,
+        tags: getFormTags(),
         ingredients: document.getElementById("fIngredients").value.split("\n").map((s) => s.trim()).filter(Boolean),
         steps: document.getElementById("fSteps").value.split("\n").map((s) => s.trim()).filter(Boolean),
         author: authorName
@@ -1481,6 +1969,7 @@
           time: "24 óra",
           servings: 4,
           favorite: true,
+          tags: ["Hétvégi", "Vendégváró"],
           sourceUrl: "",
           desc: "Levegős szélű, 67%-os hidratációjú pizzatészta pizzakőre vagy acélra.",
           ingredients: ["615 g BL00 pizzaliszt", "412 ml hideg víz", "16.5 g finom só", "1.2 g friss élesztő"],
@@ -1497,6 +1986,7 @@
           time: "25 perc",
           servings: 4,
           favorite: true,
+          tags: ["Fitt"],
           sourceUrl: "",
           desc: "Szaftos csirkemell krémes, enyhén pikáns mézes-mustáros mártásban.",
           ingredients: ["800 g csirkemell filé", "2 ek dijoni mustár", "2 ek méz", "200 ml főzőtejszín", "2 gerezd fokhagyma", "1 ek olívaolaj"],
@@ -1512,6 +2002,7 @@
           time: "45 perc",
           servings: 4,
           favorite: false,
+          tags: ["Hétvégi"],
           sourceUrl: "",
           desc: "Selymes, karamellizált sült fokhagymából főzött krémleves pirított kenyérkockával.",
           ingredients: ["2 fej egész fokhagyma", "300 g burgonya kockázva", "800 ml zöldségalaplé", "150 ml habtejszín", "60 g reszelt parmezán", "2 ek olívaolaj"],
@@ -1528,6 +2019,7 @@
           time: "30 perc",
           servings: 6,
           favorite: false,
+          tags: ["Vendégváró", "Karácsony"],
           sourceUrl: "",
           desc: "Eredeti mascarponés desszert erős presszókávéval és holland kakaóporral.",
           ingredients: ["500 g mascarpone", "4 db friss tojás", "100 g porcukor", "250 g babapiskóta", "250 ml erős presszókávé", "3 ek cukrozatlan kakaópor"],
@@ -1581,9 +2073,9 @@
     document.querySelectorAll(".main-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".main-tab-btn").forEach((b) => {
-          b.className = "main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition cursor-pointer";
+          b.className = "main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-text-muted hover:theme-text-main transition cursor-pointer min-h-[40px]";
         });
-        btn.className = "main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-studio-elevated text-white transition cursor-pointer";
+        btn.className = "main-tab-btn flex-1 sm:flex-initial px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-elevated theme-text-main transition cursor-pointer min-h-[40px]";
 
         document.getElementById("recipesTab").classList.toggle("hidden", btn.dataset.tab !== "recipesTab");
         document.getElementById("calcTab").classList.toggle("hidden", btn.dataset.tab !== "calcTab");
@@ -1593,10 +2085,21 @@
     document.querySelectorAll(".cat-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         document.querySelectorAll(".cat-pill").forEach((p) => {
-          p.className = "cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-studio-card border border-white/10 text-gray-400 hover:text-white cursor-pointer transition";
+          p.className = "cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium theme-card border theme-text-muted hover:theme-text-main cursor-pointer transition min-h-[36px]";
         });
-        pill.className = "cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition";
+        pill.className = "cat-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold bg-amberbrand-500/15 border border-amberbrand-500 text-amberbrand-400 cursor-pointer transition min-h-[36px]";
         activeCategory = pill.dataset.cat;
+        renderRecipes();
+      });
+    });
+
+    document.querySelectorAll(".tag-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".tag-pill").forEach((p) => {
+          p.className = "tag-pill shrink-0 px-2.5 py-1 rounded-lg theme-elevated theme-text-muted hover:theme-text-main cursor-pointer transition";
+        });
+        pill.className = "tag-pill shrink-0 px-2.5 py-1 rounded-lg bg-amberbrand-500/15 text-amberbrand-400 font-semibold cursor-pointer transition";
+        activeTag = pill.dataset.tag;
         renderRecipes();
       });
     });
@@ -1604,28 +2107,36 @@
     document.getElementById("onlyFavsBtn").addEventListener("click", (e) => {
       onlyFavorites = !onlyFavorites;
       e.currentTarget.className = onlyFavorites
-        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500 text-rose-300 transition cursor-pointer flex items-center gap-1.5"
-        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5";
+        ? "px-3.5 py-2 rounded-full text-xs font-bold bg-rose-500/20 border border-rose-500 text-rose-700 dark:text-rose-300 transition cursor-pointer flex items-center gap-1.5 min-h-[36px]"
+        : "px-3.5 py-2 rounded-full text-xs font-semibold theme-card border theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center gap-1.5 min-h-[36px]";
       renderRecipes();
     });
 
     document.getElementById("onlyQuickBtn").addEventListener("click", (e) => {
       onlyQuick = !onlyQuick;
       e.currentTarget.className = onlyQuick
-        ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-emeraldbrand-500/20 border border-emeraldbrand-500 text-emeraldbrand-300 transition cursor-pointer flex items-center gap-1.5"
-        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-studio-card border border-white/10 text-gray-300 hover:text-white transition cursor-pointer flex items-center gap-1.5";
+        ? "px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-500/20 border border-emerald-500 text-emerald-700 dark:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 min-h-[36px]"
+        : "px-3.5 py-2 rounded-full text-xs font-semibold theme-card border theme-text-sub hover:theme-text-main transition cursor-pointer flex items-center gap-1.5 min-h-[36px]";
       renderRecipes();
     });
 
     document.getElementById("searchInput").addEventListener("input", renderRecipes);
     document.getElementById("closeViewModal").addEventListener("click", closeViewModalHandler);
+    document.getElementById("stickyCloseBtn").addEventListener("click", closeViewModalHandler);
     viewModal.addEventListener("click", (e) => { if (e.target === viewModal) closeViewModalHandler(); });
     document.getElementById("closeFormModal").addEventListener("click", () => formModal.classList.add("hidden"));
     document.getElementById("cancelFormBtn").addEventListener("click", () => formModal.classList.add("hidden"));
     formModal.addEventListener("click", (e) => { if (e.target === formModal) formModal.classList.add("hidden"); });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!formModal.classList.contains("hidden")) formModal.classList.add("hidden");
+        else if (!viewModal.classList.contains("hidden")) closeViewModalHandler();
+      }
+    });
+
     // -------------------------------------------------------------------------
-    // PRO BAKER'S PERCENTAGE DOUGH & PAN CALCULATOR
+    // PRO BAKER'S PERCENTAGE DOUGH, OVEN & PAN CALCULATOR
     // -------------------------------------------------------------------------
     const presets = {
       neapolitan: { hyd: 67, salt: 2.7, oil: 0, weight: 260, balls: 4 },
@@ -1638,9 +2149,9 @@
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".preset-btn").forEach((b) => {
-          b.className = "preset-btn px-3.5 py-2 rounded-xl bg-studio-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition cursor-pointer";
+          b.className = "preset-btn px-3.5 py-2.5 rounded-xl theme-elevated border text-xs font-semibold theme-text-sub transition cursor-pointer min-h-[40px]";
         });
-        btn.className = "preset-btn px-3.5 py-2 rounded-xl bg-amberbrand-500 text-slate-950 text-xs font-bold transition cursor-pointer";
+        btn.className = "preset-btn px-3.5 py-2.5 rounded-xl bg-amberbrand-500 text-slate-950 text-xs font-bold transition cursor-pointer min-h-[40px]";
 
         const p = presets[btn.dataset.preset];
         document.getElementById("cHydration").value = p.hyd;
@@ -1700,10 +2211,17 @@
         pBox.classList.add("hidden");
       }
 
+      // Sütő hőfok átváltó
+      const tradC = Number(document.getElementById("ovenTraditionalC").value) || 200;
+      document.getElementById("ovenFanOut").textContent = `${Math.max(50, tradC - 20)} °C`;
+      document.getElementById("ovenFahrOut").textContent = `${Math.round((tradC * 9) / 5 + 32)} °F`;
+
+      // Kerek tepsi
       const d1 = Number(document.getElementById("panRoundFrom").value) || 28;
       const d2 = Number(document.getElementById("panRoundTo").value) || 34;
       document.getElementById("roundPanRatio").textContent = `${((d2 * d2) / (d1 * d1)).toFixed(2)}x`;
 
+      // Szögletes tepsi
       const w1 = Number(document.getElementById("panRectFromW").value) || 25;
       const l1 = Number(document.getElementById("panRectFromL").value) || 30;
       const w2 = Number(document.getElementById("panRectToW").value) || 30;
@@ -1714,6 +2232,7 @@
     [
       "cBalls", "cBallWeight", "cHydration", "cSalt", "cOil",
       "cPoolish", "cYeastType", "cHours", "cTemp",
+      "ovenTraditionalC",
       "panRoundFrom", "panRoundTo",
       "panRectFromW", "panRectFromL", "panRectToW", "panRectToL"
     ].forEach((id) => document.getElementById(id).addEventListener("input", recalcDough));
