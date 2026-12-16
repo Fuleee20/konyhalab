@@ -2664,5 +2664,16 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     recalcDough();
     window.__appReady = true;
   </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/konyhalab/sw.js").catch((err) => {
+          console.warn("Service worker regisztráció sikertelen:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
 </body>
 </html>
