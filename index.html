@@ -982,6 +982,8 @@
                 <input type="number" id="customTimerMin" value="10" min="1" max="300" aria-label="Perc" class="w-14 px-2 py-1.5 rounded-lg theme-card border font-mono text-xs font-bold theme-text-main text-center focus:outline-none focus:border-amberbrand-500 min-h-[34px]" />
                 <span class="text-xs theme-text-muted">perc</span>
                 <button type="button" id="addCustomTimerBtn" class="px-3 py-1.5 rounded-lg bg-amberbrand-500 hover:bg-amberbrand-400 text-slate-950 font-bold text-xs cursor-pointer transition min-h-[34px]">+ Indít</button>
+                <button type="button" id="testTimerSoundBtn" title="Csengőhang kipróbálása" class="px-2.5 py-1.5 rounded-lg theme-card border text-xs font-semibold theme-text-sub hover:border-amberbrand-500/50 cursor-pointer transition min-h-[34px]">🔔 Teszt</button>
+                <button type="button" id="stopAlarmBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500 text-white font-bold text-xs cursor-pointer animate-pulse min-h-[34px]">🔕 Némít</button>
               </div>
             </div>
             <div id="detectedTimerChips" class="flex flex-wrap items-center gap-1.5"></div>
@@ -2359,24 +2361,88 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     // -------------------------------------------------------------------------
     // KONYHAI IDŐZÍTŐK
     // -------------------------------------------------------------------------
-    function playTimerBeep() {
+    let sharedAudioCtx = null;
+    let alarmRepeatInterval = null;
+
+    function unlockAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [880, 1174.66, 880].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.22);
-          osc.stop(ctx.currentTime + i * 0.22 + 0.21);
-        });
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === "suspended") {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+        const source = sharedAudioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(sharedAudioCtx.destination);
+        source.start(0);
+        return sharedAudioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playSingleChime() {
+      try {
+        const ctx = unlockAudio();
+        if (!ctx) return;
+
+        const scheduleNotes = () => {
+          const notes = [880, 1174.66, 1318.5, 1760];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+            gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + i * 0.16 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16);
+            osc.stop(ctx.currentTime + i * 0.16 + 0.26);
+          });
+        };
+
+        if (ctx.state === "suspended") {
+          ctx.resume().then(scheduleNotes).catch(() => {});
+        } else {
+          scheduleNotes();
+        }
+
+        if ("vibrate" in navigator) {
+          navigator.vibrate([250, 120, 250, 120, 400]);
+        }
       } catch (_) {}
+    }
+
+    function stopAlarmSound() {
+      if (alarmRepeatInterval) {
+        clearInterval(alarmRepeatInterval);
+        alarmRepeatInterval = null;
+      }
+      const stopBtn = document.getElementById("stopAlarmBtn");
+      if (stopBtn) stopBtn.classList.add("hidden");
+    }
+
+    function playTimerBeep() {
+      stopAlarmSound();
+      playSingleChime();
+      const stopBtn = document.getElementById("stopAlarmBtn");
+      if (stopBtn) stopBtn.classList.remove("hidden");
+
+      let repeats = 0;
+      alarmRepeatInterval = setInterval(() => {
+        repeats++;
+        if (repeats >= 5) {
+          stopAlarmSound();
+          return;
+        }
+        playSingleChime();
+      }, 1400);
     }
 
     function ensureTimerTicking() {
@@ -2407,6 +2473,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
     }
 
     function addKitchenTimer(label, minutes) {
+      unlockAudio();
       const mins = Number(minutes);
       if (!mins || mins <= 0) return;
       const totalSec = Math.round(mins * 60);
@@ -2438,6 +2505,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       if (!wrap) return;
       if (timers.length === 0) {
         wrap.innerHTML = "";
+        stopAlarmSound();
         return;
       }
       if (forceRebuild || wrap.children.length !== timers.length) {
@@ -2456,9 +2524,11 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
 
         wrap.querySelectorAll("[data-t-toggle]").forEach((b) => {
           b.addEventListener("click", () => {
+            unlockAudio();
             const t = timers.find((item) => item.id === b.dataset.tToggle);
             if (!t) return;
             if (t.done) {
+              stopAlarmSound();
               t.done = false;
               t.remainingSec = 60;
               t.endAt = Date.now() + 60000;
@@ -2478,6 +2548,7 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
         wrap.querySelectorAll("[data-t-del]").forEach((b) => {
           b.addEventListener("click", () => {
             timers = timers.filter((item) => item.id !== b.dataset.tDel);
+            if (!timers.some((item) => item.done)) stopAlarmSound();
             renderTimersList(true);
           });
         });
@@ -2531,6 +2602,16 @@ Fontos: minden hozzávaló elején szám + mértékegység álljon (pl. "200 g .
       const mins = Number(document.getElementById("customTimerMin").value) || 5;
       addKitchenTimer(lbl, mins);
       document.getElementById("customTimerLabel").value = "";
+    });
+
+    document.getElementById("testTimerSoundBtn").addEventListener("click", () => {
+      unlockAudio();
+      playSingleChime();
+      showToast("🔔 Hang tesztelve!");
+    });
+
+    document.getElementById("stopAlarmBtn").addEventListener("click", () => {
+      stopAlarmSound();
     });
 
     // -------------------------------------------------------------------------
